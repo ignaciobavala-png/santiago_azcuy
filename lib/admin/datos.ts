@@ -20,6 +20,7 @@ export type ObraAdmin = Obra & { publicada: boolean; orden: number };
 
 export type MarketConfig = {
   emails_aviso: string;
+  whatsapp: string;
   instrucciones_pago: string;
   porcentajes_senia: Record<string, number>;
   datos_nacional: DatosPago;
@@ -28,7 +29,7 @@ export type MarketConfig = {
 };
 
 export async function marketConfigAdmin(): Promise<MarketConfig> {
-  const { data, error } = await admin().from("market_config").select("emails_aviso,instrucciones_pago,porcentajes_senia,datos_nacional,datos_internacional,mail_pago_confirmado").eq("id", true).single();
+  const { data, error } = await admin().from("market_config").select("emails_aviso,whatsapp,instrucciones_pago,porcentajes_senia,datos_nacional,datos_internacional,mail_pago_confirmado").eq("id", true).single();
   if (error) throw error;
   return { ...data, datos_nacional: limpiarDatos("nacional", data.datos_nacional), datos_internacional: limpiarDatos("internacional", data.datos_internacional) } as MarketConfig;
 }

@@ -4,12 +4,14 @@ import { admin } from "./cliente";
 import { exigirAdmin } from "./sesion";
 import { invalidarSitio } from "./revalidar";
 import { enviarMail } from "@/lib/market-email";
+import { normalizarWhatsApp } from "@/lib/whatsapp";
 import { dinero, limpiarDatos, validarDatos, type DatosPago } from "@/lib/market-pagos";
 
 const CATEGORIAS = ["figurativo", "abstracto", "dibujo", "encargos"] as const;
 
 export async function guardarMarket(datos: {
   emails_aviso: string;
+  whatsapp: string;
   instrucciones_pago: string;
   porcentajes_senia: Record<string, number>;
   datos_nacional: DatosPago;
@@ -20,6 +22,8 @@ export async function guardarMarket(datos: {
   const emails = datos.emails_aviso.trim();
   const lista = emails.split(/[;,\s]+/).filter(Boolean);
   if (lista.some((email) => !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) throw new Error("Revisá los emails de aviso.");
+  const whatsapp = datos.whatsapp.trim() ? normalizarWhatsApp(datos.whatsapp) : "";
+  if (whatsapp === null) throw new Error("Revisá el WhatsApp: cargalo con código de país, por ejemplo +54 9 11 5555-5555.");
   const porcentajes: Record<string, number> = {};
   for (const categoria of CATEGORIAS) {
     const valor = Number(datos.porcentajes_senia[categoria]);
@@ -33,6 +37,7 @@ export async function guardarMarket(datos: {
   const { error } = await admin().from("market_config").upsert({
     id: true,
     emails_aviso: emails,
+    whatsapp,
     instrucciones_pago: datos.instrucciones_pago.trim().slice(0, 4000),
     porcentajes_senia: porcentajes,
     datos_nacional: nacional,

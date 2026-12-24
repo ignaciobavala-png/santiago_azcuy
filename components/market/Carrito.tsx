@@ -76,8 +76,8 @@ const fmt = (n: number, moneda: string, lang: Lang) => new Intl.NumberFormat(lan
 type Pago = { region: Region; lineas: LineaPago[]; moneda: string; monto: number | null; total: number | null };
 export type OpcionesPago = { nacional: boolean; internacional: boolean };
 const TX = {
-  es: { region: "¿Desde dónde vas a pagar?", nacional: "Argentina (transferencia)", internacional: "Exterior (transferencia internacional)", ninguna: "Por ahora no hay formas de pago habilitadas. Escribinos desde Contacto y lo resolvemos.", noObra: "no se ofrece con esta forma de pago", ok: "Gracias, recibimos tu solicitud.", senia: "Seña a transferir", datos: "Datos para la transferencia", ref: "Indicá el código del pedido en la referencia y enviá el comprobante a Santiago (por WhatsApp o respondiendo el mail). La obra queda reservada cuando confirme la seña. El envío se cotiza aparte.", mixtas: "Los montos están en monedas distintas; Santiago te confirma el total." },
-  en: { region: "Where will you pay from?", nacional: "Argentina (bank transfer)", internacional: "Abroad (international transfer)", ninguna: "No payment options are available right now. Please write to us from Contact.", noObra: "is not offered with this payment option", ok: "Thank you, we received your request.", senia: "Deposit to transfer", datos: "Bank transfer details", ref: "Include the order code in the transfer reference and send the receipt to Santiago (WhatsApp or by replying to the email). The artwork is reserved once he confirms the deposit. Shipping is quoted separately.", mixtas: "Amounts are in different currencies; Santiago will confirm the total." },
+  es: { region: "¿Desde dónde vas a pagar?", nacional: "Argentina (transferencia)", internacional: "Exterior (transferencia internacional)", ninguna: "Por ahora no hay formas de pago habilitadas. Escribinos desde Contacto y lo resolvemos.", noObra: "no se ofrece con esta forma de pago", ok: "Gracias, recibimos tu solicitud.", senia: "Seña a transferir", datos: "Datos para la transferencia", ref: "Indicá el código del pedido en la referencia y enviá el comprobante a Santiago (por WhatsApp o respondiendo el mail). La obra queda reservada cuando confirme la seña. El envío se cotiza aparte.", mixtas: "Los montos están en monedas distintas; Santiago te confirma el total.", whatsapp: "Continuar por WhatsApp" },
+  en: { region: "Where will you pay from?", nacional: "Argentina (bank transfer)", internacional: "Abroad (international transfer)", ninguna: "No payment options are available right now. Please write to us from Contact.", noObra: "is not offered with this payment option", ok: "Thank you, we received your request.", senia: "Deposit to transfer", datos: "Bank transfer details", ref: "Include the order code in the transfer reference and send the receipt to Santiago (WhatsApp or by replying to the email). The artwork is reserved once he confirms the deposit. Shipping is quoted separately.", mixtas: "Amounts are in different currencies; Santiago will confirm the total.", whatsapp: "Continue on WhatsApp" },
 } as const;
 
 export function PaginaCarrito({ lang, opciones = { nacional: true, internacional: true } }: { lang: Lang; opciones?: OpcionesPago }) {
@@ -86,6 +86,7 @@ export function PaginaCarrito({ lang, opciones = { nacional: true, internacional
   const [error, setError] = useState("");
   const [avisoEmail, setAvisoEmail] = useState(false);
   const [codigoPedido, setCodigoPedido] = useState("");
+  const [whatsapp, setWhatsapp] = useState<string | null>(null);
   const [pago, setPago] = useState<Pago | null>(null);
   const [region, setRegion] = useState<Region | "">(opciones.nacional && !opciones.internacional ? "nacional" : !opciones.nacional && opciones.internacional ? "internacional" : "");
   const tx = TX[lang];
@@ -106,6 +107,7 @@ export function PaginaCarrito({ lang, opciones = { nacional: true, internacional
       setAvisoEmail(Boolean(data.aviso));
       setCodigoPedido(data.codigo ?? "");
       setPago(data.pago ?? null);
+      setWhatsapp(data.whatsapp ?? null);
       setEstado("ok"); vaciar();
     } catch (e) { setEstado("idle"); setError(e instanceof Error ? e.message : "No se pudo enviar la solicitud."); }
   }
@@ -113,7 +115,7 @@ export function PaginaCarrito({ lang, opciones = { nacional: true, internacional
       <p className="text-lg">{pago.monto != null ? <>{tx.senia}: <strong>{dinero(pago.monto, pago.moneda, lang)}</strong></> : tx.mixtas}</p>
       <h2 className="etiqueta mt-6 text-tinta-suave">{tx.datos}</h2>
       <dl className="mt-3 grid gap-2 text-sm">{pago.lineas.map((l) => <div key={l.etiqueta} className="grid gap-1 sm:grid-cols-[200px_1fr]"><dt className="text-tinta-suave">{l.etiqueta}</dt><dd className="whitespace-pre-wrap break-all select-all">{l.valor}</dd></div>)}</dl>
-      <p className="mt-6 text-sm leading-relaxed text-tinta-media">{tx.ref}</p></section> : <p className="mt-5 leading-relaxed text-tinta-media">Santiago se va a contactar para confirmar disponibilidad, acordar la seña y cotizar el envío. La obra no queda reservada hasta que se confirme el pago de la seña.</p>}{avisoEmail && <p className="mt-4 text-sm text-amber-200">La solicitud quedó registrada, pero el aviso automático por email tuvo un problema. No hace falta enviarla de nuevo.</p>}<Link href={ruta(lang, "/galeria")} className="etiqueta mt-10 inline-block border border-linea px-5 py-3 hover:border-tinta-media">Volver a la galería</Link></main>;
+      <p className="mt-6 text-sm leading-relaxed text-tinta-media">{tx.ref}</p></section> : <p className="mt-5 leading-relaxed text-tinta-media">Santiago se va a contactar para confirmar disponibilidad, acordar la seña y cotizar el envío. La obra no queda reservada hasta que se confirme el pago de la seña.</p>}{avisoEmail && <p className="mt-4 text-sm text-amber-200">La solicitud quedó registrada, pero el aviso automático por email tuvo un problema. No hace falta enviarla de nuevo.</p>}<div className="mt-10 flex flex-wrap gap-4">{whatsapp && <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="etiqueta inline-block border border-tinta bg-tinta px-5 py-3 text-papel transition-opacity hover:opacity-80">{tx.whatsapp}</a>}<Link href={ruta(lang, "/galeria")} className="etiqueta inline-block border border-linea px-5 py-3 hover:border-tinta-media">Volver a la galería</Link></div></main>;
   return <main className="mx-auto max-w-[1400px] px-5 py-14 md:px-10 md:py-20">
     <p className="etiqueta text-tinta-suave">Market · Solicitud de compra</p><h1 className="display mt-4">Tu selección</h1>
     {!items.length ? <div className="mt-12 border-t border-linea py-10"><p className="text-tinta-media">{lang === "es" ? "Tu carrito está vacío." : "Your cart is empty."}</p><Link href={ruta(lang, "/galeria")} className="etiqueta mt-6 inline-block underline underline-offset-4">{lang === "es" ? "Explorar la galería" : "Explore the gallery"}</Link></div> : <div className="mt-12 grid gap-14 border-t border-linea pt-8 lg:grid-cols-12">

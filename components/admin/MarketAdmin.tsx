@@ -14,6 +14,7 @@ const money = (v: number, moneda: string) => new Intl.NumberFormat("es-AR", { st
 export function MarketAdmin({ config, pedidos }: { config: MarketConfig; pedidos: PedidoMarket[] }) {
   const router = useRouter();
   const [emails, setEmails] = useState(config.emails_aviso);
+  const [whatsapp, setWhatsapp] = useState(config.whatsapp ? `+${config.whatsapp}` : "");
   const [instrucciones, setInstrucciones] = useState(config.instrucciones_pago);
   const [pct, setPct] = useState<Record<string, string>>(Object.fromEntries(CATS.map((c) => [c, String(config.porcentajes_senia?.[c] ?? 30)])));
   const [datos, setDatos] = useState<Record<Region, DatosPago>>({ nacional: config.datos_nacional, internacional: config.datos_internacional });
@@ -22,7 +23,7 @@ export function MarketAdmin({ config, pedidos }: { config: MarketConfig; pedidos
   const [aviso, setAviso] = useState("");
   async function guardar(e: React.FormEvent) {
     e.preventDefault(); setGuardando(true); setAviso("");
-    try { await guardarMarket({ emails_aviso: emails, instrucciones_pago: instrucciones, porcentajes_senia: Object.fromEntries(CATS.map((c) => [c, Number(pct[c])])), datos_nacional: datos.nacional, datos_internacional: datos.internacional, mail_pago_confirmado: mailConfirmado }); setAviso("Configuración guardada."); router.refresh(); }
+    try { await guardarMarket({ emails_aviso: emails, whatsapp, instrucciones_pago: instrucciones, porcentajes_senia: Object.fromEntries(CATS.map((c) => [c, Number(pct[c])])), datos_nacional: datos.nacional, datos_internacional: datos.internacional, mail_pago_confirmado: mailConfirmado }); setAviso("Configuración guardada."); router.refresh(); }
     catch (err) { setAviso(err instanceof Error ? err.message : "No se pudo guardar."); }
     finally { setGuardando(false); }
   }
@@ -33,6 +34,10 @@ export function MarketAdmin({ config, pedidos }: { config: MarketConfig; pedidos
       <section className="border-t border-linea pt-5"><h2 className="titular text-2xl">Avisos por email</h2><p className="mt-2 text-sm text-tinta-media">Podés cargar uno o más destinatarios separados por coma.</p>
         <label className="mt-5 grid gap-2 text-sm">Emails que reciben las consultas<input type="text" value={emails} onChange={(e) => setEmails(e.target.value)} placeholder="santiago@..., vos@..." className="rounded border border-linea bg-papel px-3 py-2.5 outline-none focus:border-tinta-media" /></label>
         <p className="mt-3 text-xs leading-relaxed text-tinta-suave">El envío requiere configurar RESEND_API_KEY y RESEND_FROM_EMAIL en el entorno del sitio.</p>
+      </section>
+      <section className="border-t border-linea pt-5"><h2 className="titular text-2xl">WhatsApp</h2><p className="mt-2 text-sm text-tinta-media">Al terminar el pedido, el comprador ve un botón para escribirte con el código y las obras ya cargados en el mensaje.</p>
+        <label className="mt-5 grid gap-2 text-sm">Número con código de país<input type="tel" maxLength={40} value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} placeholder="+54 9 11 5555-5555" className="rounded border border-linea bg-papel px-3 py-2.5 outline-none focus:border-tinta-media" /></label>
+        {!config.whatsapp && <p className="mt-3 text-xs text-amber-200">Falta configurar: sin número, el comprador no ve el botón de WhatsApp.</p>}
       </section>
       {REGIONES.map((r) => <section key={r} className="border-t border-linea pt-5">
         <div className="flex items-start justify-between gap-4"><div><h2 className="titular text-2xl">{r === "nacional" ? "Datos bancarios · Nacional" : "Datos bancarios · Internacional"}</h2><p className="mt-2 text-sm text-tinta-media">{r === "nacional" ? "Para compradores que pagan desde Argentina." : "Para compradores que pagan desde el exterior."} Se muestran al comprador recién después de enviar la solicitud.</p></div>

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { admin } from "@/lib/admin/cliente";
 import { enviarAvisoMarket, enviarMail } from "@/lib/market-email";
+import { whatsappLink } from "@/lib/whatsapp";
 import { esRegion, limpiarDatos, lineasPago, dinero as din } from "@/lib/market-pagos";
 
 export const runtime = "nodejs";
@@ -32,7 +33,7 @@ export async function POST(req: Request) {
   const db = admin();
   const [{ data: obras, error: obrasError }, { data: config, error: configError }] = await Promise.all([
     db.from("obras").select("id,slug,titulo,categoria,precio,moneda,pago_nacional,pago_internacional").in("id", ids).eq("publicada", true).eq("para_venta", true).eq("estado", "disponible"),
-    db.from("market_config").select("emails_aviso,instrucciones_pago,porcentajes_senia,datos_nacional,datos_internacional").eq("id", true).single(),
+    db.from("market_config").select("emails_aviso,instrucciones_pago,porcentajes_senia,datos_nacional,datos_internacional,whatsapp").eq("id", true).single(),
   ]);
   if (obrasError || configError || !config) return NextResponse.json({ error: "No se pudo procesar la solicitud. Probá nuevamente más tarde." }, { status: 503 });
   if (!obras || obras.length !== ids.length || obras.some((o) => !o.precio || Number(o.precio) <= 0)) return NextResponse.json({ error: "Alguna obra dejó de estar disponible. Actualizá el carrito y probá de nuevo." }, { status: 409 });
@@ -67,6 +68,11 @@ export async function POST(req: Request) {
   const textoEmail = [`Pedido ${pedido.codigo}`, `Pago: ${region === "nacional" ? "nacional (Argentina)" : "internacional"}`, `Nombre: ${nombre}`, `Teléfono: ${telefono}`, email ? `Email: ${email}` : "", texto(body.ciudad,120) ? `Ubicación: ${texto(body.ciudad,120)}, ${texto(body.pais,120)}` : "", "", resumen, "", monedas.length === 1 ? `Total: ${dinero(total, moneda)} · seña estimada: ${dinero(seniaTotal, moneda)}` : "El pedido combina monedas; coordinar el total.", "Envío a cotizar aparte.", texto(body.mensaje, 2000) ? `\nMensaje: ${texto(body.mensaje, 2000)}` : "", "\nLa obra sigue disponible hasta confirmar el pago de la seña.", config.instrucciones_pago ? `\nInstrucciones de pago configuradas:\n${config.instrucciones_pago}` : ""].filter(Boolean).join("\n");
   const unaMoneda = monedas.length === 1;
   const pago = { region, lineas: lineasPago(region, datosPago, lang), moneda, monto: unaMoneda ? seniaTotal : null, total: unaMoneda ? total : null };
+  const obrasMensaje = filas.map((f) => `• ${f.titulo}: ${din(f.precio, f.moneda, lang)}`).join("\n");
+  const mensajeWhatsapp = (lang === "en"
+    ? [`Hi Santiago, I'm ${nombre}. I just sent the purchase request ${pedido.codigo} from your website:`, "", obrasMensaje, ...(pago.monto != null ? ["", `Deposit to transfer: ${din(pago.monto, moneda, lang)}`] : [])]
+    : [`Hola Santiago, soy ${nombre}. Acabo de enviar la solicitud de compra ${pedido.codigo} desde tu web:`, "", obrasMensaje, ...(pago.monto != null ? ["", `Seña a transferir: ${din(pago.monto, moneda, lang)}`] : [])]).join("\n");
+  const whatsapp = whatsappLink(config.whatsapp, mensajeWhatsapp);
   if (email) {
     const l = lang === "en";
     const detalle = pago.lineas.map((x) => `${x.etiqueta}: ${x.valor}`).join("\n");
@@ -75,6 +81,6 @@ export async function POST(req: Request) {
     catch (e) { console.error("[market] no se pudo enviar el mail al comprador:", e); }
   }
   try { await enviarAvisoMarket({ config, asunto: `Nueva solicitud de compra ${pedido.codigo}`, texto: textoEmail, replyTo: email || undefined }); }
-  catch (e) { console.error("[market] no se pudo enviar el aviso:", e); return NextResponse.json({ ok: true, codigo: pedido.codigo, pago, aviso: "La solicitud quedó guardada, pero el aviso por email no se pudo enviar." }); }
-  return NextResponse.json({ ok: true, codigo: pedido.codigo, pago });
+  catch (e) { console.error("[market] no se pudo enviar el aviso:", e); return NextResponse.json({ ok: true, codigo: pedido.codigo, pago, whatsapp, aviso: "La solicitud quedó guardada, pero el aviso por email no se pudo enviar." }); }
+  return NextResponse.json({ ok: true, codigo: pedido.codigo, pago, whatsapp });
 }
