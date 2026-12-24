@@ -68,35 +68,34 @@ export default async function PaginaObra({
 
   return (
     <>
-      <article className="-mt-px bg-noche text-luz">
-        <div className="mx-auto max-w-[1600px] px-5 py-12 md:px-10 md:py-20">
-          <figure
-            className="relative mx-auto max-h-[82vh] w-fit overflow-hidden"
-            style={{ aspectRatio: `${o.imagen_w} / ${o.imagen_h}` }}
-          >
+      <article className="relative -mt-px overflow-clip bg-noche text-luz">
+        <div className="mx-auto grid max-w-[1600px] items-center gap-14 px-5 py-14 md:px-10 md:py-20 lg:min-h-[calc(100svh-var(--alto-barra))] lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-20 xl:grid-cols-[minmax(0,1fr)_25rem] xl:gap-28">
+          <figure className="obra-flotante relative mx-auto w-fit">
+            {/* La luz de atras es la propia obra desenfocada: sobre negro una
+                sombra sola no se ve, y asi cada cuadro ilumina su pared. */}
+            <img src={url(o.imagen, "sm")} alt="" aria-hidden className="obra-halo" />
             <img
               src={url(o.imagen, "lg")}
               srcSet={srcSet(o.imagen)}
-              sizes="(min-width: 1024px) 78vw, 100vw"
+              sizes="(min-width: 1024px) 62vw, 100vw"
               alt={o.titulo}
               width={o.imagen_w}
               height={o.imagen_h}
               fetchPriority="high"
-              className="max-h-[82vh] w-auto object-contain"
+              className="obra-lienzo relative h-auto max-h-[76svh] w-auto max-w-full"
             />
           </figure>
 
-          <div className="mt-12 grid gap-8 md:grid-cols-12">
-            <div className="md:col-span-7">
-              <h1 className="titular text-balance">{o.titulo}</h1>
-              {o.descripcion && (
-                <p className="mt-6 max-w-prose leading-relaxed text-luz/70">
-                  {o.descripcion}
-                </p>
-              )}
-            </div>
+          {/* Cedula de museo: clara, para que los datos se lean contra el negro.
+              Sin estado a la vista: el sitio es un muestrario y la disponibilidad
+              la define Santiago al responder la consulta. */}
+          <div className="relative mx-auto w-full max-w-xl bg-luz p-7 text-noche sm:p-9 lg:max-w-none">
+            <h1 className="text-balance text-[clamp(1.75rem,2.6vw,2.5rem)] leading-[1.05] font-medium tracking-[-0.03em] break-words">{o.titulo}</h1>
+            {o.descripcion && (
+              <p className="mt-5 leading-relaxed text-noche/75">{o.descripcion}</p>
+            )}
 
-            <dl className="grid h-fit grid-cols-2 gap-x-6 gap-y-5 md:col-span-5">
+            <dl className="mt-8 border-b border-noche/15">
               <Dato termino={d.obras.categoria} valor={d.obras.categorias[o.categoria]} />
               {o.tecnica && <Dato termino={d.obras.tecnica} valor={o.tecnica} />}
               {o.ancho_cm && o.alto_cm && (
@@ -104,31 +103,21 @@ export default async function PaginaObra({
               )}
               {o.anio && <Dato termino={d.obras.anio} valor={String(o.anio)} />}
               {o.es_encargo && <Dato termino={d.obras.origen} valor={d.obras.encargo} />}
-              <Dato
-                termino={d.obras.estado}
-                valor={
-                  o.estado === "vendido"
-                    ? d.obras.vendido
-                    : o.estado === "disponible"
-                      ? d.obras.disponible
-                      : d.obras.noDisponible
-                }
-              />
             </dl>
-          </div>
 
-          {o.para_venta && o.estado === "disponible" && o.precio != null ? (
-            <div className="mt-12 flex flex-wrap items-center gap-5">
-              <p className="titular text-2xl">{new Intl.NumberFormat(lang === "es" ? "es-AR" : "en-US", { style: "currency", currency: o.moneda, maximumFractionDigits: 0 }).format(Number(o.precio))} <span className="etiqueta text-luz/50">{o.moneda}</span></p>
-              <BotonCarrito obra={o} />
-            </div>
-          ) : <Link
-            href={consulta ?? ruta(lang, "/contacto")}
-            {...(consulta ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-            className="etiqueta mt-12 inline-block border border-luz/25 px-6 py-3 transition-colors hover:bg-luz hover:text-noche"
-          >
-            {d.obras.consultar}
-          </Link>}
+            {o.para_venta && o.estado === "disponible" && o.precio != null ? (
+              <div className="mt-8 grid gap-5">
+                <p className="text-2xl font-medium tracking-tight">{new Intl.NumberFormat(lang === "es" ? "es-AR" : "en-US", { style: "currency", currency: o.moneda, maximumFractionDigits: 0 }).format(Number(o.precio))} <span className="etiqueta text-noche/65">{o.moneda}</span></p>
+                <BotonCarrito obra={o} />
+              </div>
+            ) : <Link
+              href={consulta ?? ruta(lang, "/contacto")}
+              {...(consulta ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+              className="etiqueta mt-8 block bg-noche px-6 py-4 text-center text-luz transition-opacity hover:opacity-80"
+            >
+              {d.obras.consultar}
+            </Link>}
+          </div>
         </div>
       </article>
 
@@ -150,9 +139,9 @@ export default async function PaginaObra({
 
 function Dato({ termino, valor }: { termino: string; valor: string }) {
   return (
-    <div>
-      <dt className="etiqueta text-luz/45">{termino}</dt>
-      <dd className="mt-1.5 text-[0.9375rem]">{valor}</dd>
+    <div className="grid grid-cols-[7rem_1fr] items-baseline gap-4 border-t border-noche/15 py-3">
+      <dt className="etiqueta text-noche/65">{termino}</dt>
+      <dd className="text-[0.9375rem]">{valor}</dd>
     </div>
   );
 }

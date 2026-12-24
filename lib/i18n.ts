@@ -62,6 +62,16 @@ const es = {
     noDisponible: "No disponible",
     consultar: "Consultar por esta obra",
     mas: "Más {categoria}",
+    sala: "Sala de obras",
+    salaAyuda: "Obras a escala entre sí",
+    salaAnterior: "Obra anterior",
+    salaSiguiente: "Obra siguiente",
+    periodo: "Filtrar por período",
+    periodoReciente: "Desde 2023",
+    periodoAntes: "Hasta 2015",
+    periodoSin: "Sin fecha",
+    verMas: "Ver más obras",
+    mostrando: "{n} de {total}",
     categorias: { figurativo: "Figurativo", abstracto: "Abstracto", dibujo: "Dibujo", encargos: "Encargos" },
   },
   encargos: {
@@ -126,8 +136,6 @@ const es = {
   },
   musica: {
     titulo: "Música",
-    intro:
-      "Mantras, bhajans y canciones en 432 Hz. Todo se reproduce desde Spotify y YouTube: nada se aloja acá.",
     escuchar: "Escuchar en Spotify",
     albumes: "Álbumes completos",
     albumesNota: "Cada uno se escucha entero, sin cortes.",
@@ -164,8 +172,8 @@ const es = {
     laminas: "Láminas",
     lamina: "{titulo}, lámina {n}",
   },
-  sobre: { titulo: "Sobre", nota: "Biografía, statement y recorrido. Pendiente de carga." },
-  contacto: { titulo: "Contacto", nota: "Formulario de consulta. Pendiente de carga.", intro: "Consultas sobre obras, compras y exposiciones.", escribir: "Escribir por WhatsApp", encargo: "Solicitar una obra por encargo →", mensaje: "Hola Santiago, te escribo desde tu web.", mensajeObra: "Hola Santiago, me interesa la obra “{titulo}”." },
+  sobre: { titulo: "Sobre", frase: "Pintura, dibujo, música y arquitectura. Una obra atravesada por lo cósmico y lo místico." },
+  contacto: { titulo: "Contacto", intro: "Consultas sobre obras, compras y exposiciones.", escribir: "Escribir por WhatsApp", encargo: "Solicitar una obra por encargo →", mensaje: "Hola Santiago, te escribo desde tu web.", mensajeObra: "Hola Santiago, me interesa la obra “{titulo}”.", mensajeEncargo: "Hola Santiago, soy {nombre}. Acabo de enviar una solicitud de encargo desde tu web ({tipo})." },
   meta: {
     descripcion:
       "Obra de Santiago Azcuy: pintura, dibujo, música, arquitectura y El Aprendiz.",
@@ -216,6 +224,16 @@ const en: typeof es = {
     vendido: "Sold",
     noDisponible: "Not available",
     consultar: "Ask about this work",
+    sala: "Exhibition room",
+    salaAyuda: "Works shown to scale",
+    salaAnterior: "Previous work",
+    salaSiguiente: "Next work",
+    periodo: "Filter by period",
+    periodoReciente: "Since 2023",
+    periodoAntes: "Up to 2015",
+    periodoSin: "Undated",
+    verMas: "See more works",
+    mostrando: "{n} of {total}",
     mas: "More {categoria}",
     categorias: { figurativo: "Figurative", abstracto: "Abstract", dibujo: "Drawing", encargos: "Commissions" },
   },
@@ -280,8 +298,6 @@ const en: typeof es = {
   },
   musica: {
     titulo: "Music",
-    intro:
-      "Mantras, bhajans and songs in 432 Hz. Everything plays from Spotify and YouTube: nothing is hosted here.",
     escuchar: "Listen on Spotify",
     albumes: "Full albums",
     albumesNota: "Each one plays end to end, uncut.",
@@ -317,8 +333,8 @@ const en: typeof es = {
     laminas: "Plates",
     lamina: "{titulo}, plate {n}",
   },
-  sobre: { titulo: "About", nota: "Biography, statement and background. Not loaded yet." },
-  contacto: { titulo: "Contact", nota: "Enquiry form. Not loaded yet.", intro: "Enquiries about works, purchases and exhibitions.", escribir: "Write on WhatsApp", encargo: "Request a commissioned work →", mensaje: "Hi Santiago, I'm writing from your website.", mensajeObra: "Hi Santiago, I'm interested in the work “{titulo}”." },
+  sobre: { titulo: "About", frase: "Painting, drawing, music and architecture. A body of work run through by the cosmic and the mystical." },
+  contacto: { titulo: "Contact", intro: "Enquiries about works, purchases and exhibitions.", escribir: "Write on WhatsApp", encargo: "Request a commissioned work →", mensaje: "Hi Santiago, I'm writing from your website.", mensajeObra: "Hi Santiago, I'm interested in the work “{titulo}”.", mensajeEncargo: "Hi Santiago, I'm {nombre}. I just sent a commission request from your website ({tipo})." },
   meta: {
     descripcion:
       "The work of Santiago Azcuy: painting, drawing, music, architecture and The Apprentice.",

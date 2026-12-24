@@ -2,6 +2,9 @@ import { NextResponse } from "next/server";
 import { admin } from "@/lib/admin/cliente";
 import { DESTINOS_ENCARGO, MAX_ADJUNTOS, TIPOS_ENCARGO } from "@/lib/tipos";
 import { enviarAvisoMarket } from "@/lib/market-email";
+import { fmt } from "@/lib/i18n";
+import { dic } from "@/lib/textos";
+import { whatsappLink } from "@/lib/whatsapp";
 
 export const runtime = "nodejs";
 
@@ -140,7 +143,7 @@ export async function POST(req: Request) {
     });
     if (marketPedidoError) console.error("[market] no se pudo registrar el pedido de encargo:", marketPedidoError.message);
 
-    const { data: marketConfig } = await db.from("market_config").select("emails_aviso,instrucciones_pago,porcentajes_senia").eq("id", true).maybeSingle();
+    const { data: marketConfig } = await db.from("market_config").select("emails_aviso,instrucciones_pago,porcentajes_senia,whatsapp").eq("id", true).maybeSingle();
     let avisoEmail = false;
     if (marketConfig) {
       const pct = Number((marketConfig.porcentajes_senia as Record<string, number>).encargos ?? 30);
@@ -149,7 +152,13 @@ export async function POST(req: Request) {
       catch (e) { avisoEmail = true; console.error("[market] no se pudo enviar el aviso de encargo:", e); }
     }
     else avisoEmail = true;
-    return NextResponse.json({ ok: true, avisoEmail });
+    const d = await dic(lang);
+    const tipo = d.encargos.opciones.tipos[tipoProyecto as (typeof TIPOS_ENCARGO)[number]];
+    const whatsapp = whatsappLink(
+      marketConfig?.whatsapp,
+      `${fmt(d.contacto.mensajeEncargo, { nombre, tipo })}\n\n${descripcion.length > 600 ? `${descripcion.slice(0, 600)}…` : descripcion}`,
+    );
+    return NextResponse.json({ ok: true, avisoEmail, whatsapp });
   } catch (e) {
     console.error("[encargos] no se pudo guardar la solicitud:", e);
     // Rollback: los adjuntos ya subidos no deben quedar sin su fila.

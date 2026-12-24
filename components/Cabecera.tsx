@@ -4,12 +4,12 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { BotonIdioma } from "@/components/Herramientas";
-import { EnlaceCarrito } from "@/components/market/Carrito";
+import { EnlaceCarrito, useCarrito } from "@/components/market/Carrito";
 import { ruta, type Diccionario, type Lang } from "@/lib/i18n";
 
 /**
- * Encargos va al final y con un carrito: es la unica seccion del menu que es
- * "comprar" y no "ver", y el orden se lo marca ese matiz.
+ * El sitio es un muestrario: la salida principal es Contacto. El carrito solo
+ * aparece en el menu cuando tiene algo adentro.
  */
 const SECCIONES: { href: string; clave: keyof Diccionario["nav"]; carrito?: boolean }[] = [
   { href: "/galeria", clave: "obras" },
@@ -18,6 +18,7 @@ const SECCIONES: { href: string; clave: keyof Diccionario["nav"]; carrito?: bool
   { href: "/arquitectura", clave: "arquitectura" },
   { href: "/sobre", clave: "sobre" },
   { href: "/encargos", clave: "encargos" },
+  { href: "/contacto", clave: "contacto" },
   { href: "/carrito", clave: "carrito", carrito: true },
 ];
 
@@ -33,10 +34,14 @@ const SECCIONES: { href: string; clave: keyof Diccionario["nav"]; carrito?: bool
  */
 export function Cabecera({ lang, nav }: { lang: Lang; nav: Diccionario["nav"] }) {
   const [abierto, setAbierto] = useState(false);
+  const { items } = useCarrito();
+  const secciones = SECCIONES.filter((s) => !s.carrito || items.length > 0);
   // La firma ya esta en el hero de la home: repetirla en su propia barra
   // duplicaria la marca en la misma pantalla. En el resto de las secciones es
   // el unico camino de vuelta.
-  const enHome = usePathname() === ruta(lang, "/");
+  // Al prerenderizar, la home en español llega como "/es" y no como "/".
+  const pathname = usePathname();
+  const enHome = pathname === ruta(lang, "/") || pathname === `/${lang}`;
 
   // Con el panel abierto el fondo no debe scrollear detras.
   useEffect(() => {
@@ -68,8 +73,8 @@ export function Cabecera({ lang, nav }: { lang: Lang; nav: Diccionario["nav"] })
             </Link>
           )}
 
-          <ul className="ml-auto hidden gap-8 md:flex">
-            {SECCIONES.map((s) => (
+          <ul className="ml-auto hidden gap-8 lg:flex">
+            {secciones.map((s) => (
               <li key={s.href}>
                 {s.carrito ? <EnlaceCarrito lang={lang} nav={nav[s.clave]} /> : <Link
                   href={ruta(lang, s.href)}
@@ -81,7 +86,7 @@ export function Cabecera({ lang, nav }: { lang: Lang; nav: Diccionario["nav"] })
             ))}
           </ul>
 
-          <div className="ml-auto flex items-center gap-3 md:ml-8 md:gap-4">
+          <div className="ml-auto flex items-center gap-3 md:gap-4 lg:ml-8">
             <BotonIdioma lang={lang} etiqueta={nav.cambiarIdioma} />
 
             <button
@@ -90,7 +95,7 @@ export function Cabecera({ lang, nav }: { lang: Lang; nav: Diccionario["nav"] })
               aria-label={abierto ? nav.cerrarMenu : nav.abrirMenu}
               aria-expanded={abierto}
               aria-controls="menu-movil"
-              className="grid h-8 w-8 place-items-center md:hidden"
+              className="grid h-8 w-8 place-items-center lg:hidden"
             >
               <span className="relative block h-[10px] w-[19px]">
                 <span
@@ -112,7 +117,7 @@ export function Cabecera({ lang, nav }: { lang: Lang; nav: Diccionario["nav"] })
         // `hidden` en vez de desmontar: la animacion de entrada de los enlaces
         // necesita que los nodos existan antes de que arranque.
         hidden={!abierto}
-        className="fixed inset-0 z-40 bg-papel md:hidden"
+        className="fixed inset-0 z-40 bg-papel lg:hidden"
       >
         {/* Cerrar al navegar se hace en el click y no en un efecto sobre el
             pathname: el click es la causa, y el panel se va antes de que empiece
@@ -122,7 +127,7 @@ export function Cabecera({ lang, nav }: { lang: Lang; nav: Diccionario["nav"] })
           className="flex h-full flex-col justify-between px-5 pb-12 pt-[calc(var(--alto-barra)+2rem)]"
         >
           <ul className="flex flex-col gap-2">
-            {SECCIONES.map((s, i) => (
+            {secciones.map((s, i) => (
               <li key={s.href}>
                 {s.carrito ? <EnlaceCarrito lang={lang} nav={nav[s.clave]} className="titular flex items-center gap-2.5 py-1.5 hover:opacity-55" /> : <Link
                   href={ruta(lang, s.href)}
@@ -139,13 +144,6 @@ export function Cabecera({ lang, nav }: { lang: Lang; nav: Diccionario["nav"] })
               </li>
             ))}
           </ul>
-          <Link
-            href={ruta(lang, "/contacto")}
-            tabIndex={abierto ? undefined : -1}
-            className="etiqueta text-tinta-media"
-          >
-            {nav.contacto}
-          </Link>
         </nav>
       </div>
     </>

@@ -31,26 +31,22 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
   const carrusel = elegidas.length >= 2 ? elegidas : lista.slice(0, 5);
 
   return (
-    <main className="mx-auto max-w-[1600px] px-5 md:px-10">
-      <section className="grid gap-10 pt-14 pb-16 md:grid-cols-12 md:pt-24 md:pb-20">
+    <main>
+      <CarruselObras obras={carrusel} lang={lang}>
         {/* El nombre en letras se fue al navbar; aca queda la firma, fija. El
             texto sigue en el h1 para lectores de pantalla y buscadores: la
             firma es una mascara, no dice nada. */}
-        <h1 className="md:col-span-8">
+        <h1>
           <span className="sr-only">Santiago Azcuy</span>
-          <span className="firma block w-full max-w-[27rem] text-tinta" aria-hidden />
+          <span className="firma block w-full max-w-[10rem] text-tinta md:max-w-[14rem] lg:max-w-[24rem]" aria-hidden />
         </h1>
-        <div className="flex flex-col justify-end gap-5 md:col-span-4">
-          <p className="max-w-sm text-balance text-[1.0625rem] leading-relaxed text-tinta-media">
-            {statement || d.home.statement}
-          </p>
-          <Link href={ruta(lang, "/galeria")} className="etiqueta underline-offset-8 hover:underline">
-            {fmt(d.home.verObras, { n: c.total })}
-          </Link>
-        </div>
-      </section>
-
-      <CarruselObras obras={carrusel} lang={lang} />
+        <p className="mt-4 max-w-sm text-balance text-[1.0625rem] leading-relaxed text-tinta/80 lg:mt-10">
+          {statement || d.home.statement}
+        </p>
+        <Link href={ruta(lang, "/galeria")} className="etiqueta mt-4 inline-block underline-offset-8 hover:underline lg:mt-6">
+          {fmt(d.home.verObras, { n: c.total })}
+        </Link>
+      </CarruselObras>
     </main>
   );
 }

@@ -2,9 +2,11 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { CategoriaCard } from "@/components/CategoriaCard";
 import { Filtros } from "@/components/Filtros";
-import { ObraCard } from "@/components/ObraCard";
+import { GrillaObras } from "@/components/GrillaObras";
+import { SalaObras } from "@/components/SalaObras";
 import { obras, conteos } from "@/lib/consultas";
-import { fmt, ruta, type Lang } from "@/lib/i18n";
+import { ruta, type Lang } from "@/lib/i18n";
+import { obrasDeSala } from "@/lib/sala";
 import { dic } from "@/lib/textos";
 import { CATEGORIAS, type Categoria } from "@/lib/tipos";
 
@@ -86,9 +88,24 @@ export default async function Galeria({
     esEncargos ? { ofrecidas: true } : { categoria: seccion, encargo, ofrecidas: false },
   );
 
+  // Figurativo abre con la sala; la grilla de abajo sigue teniendo todas. Con el
+  // filtro de encargo, o con pocas obras medidas, va el encabezado comun.
+  const sala = seccion === "figurativo" && !encargo ? obrasDeSala(lista) : [];
+  const conSala = sala.length >= 4;
+  // Lo que ya se vio colgado va al final, para no repetirlo apenas se baja.
+  const colgadas = new Set(conSala ? sala.map((o) => o.id) : []);
+  const enGrilla = [...lista.filter((o) => !colgadas.has(o.id)), ...lista.filter((o) => colgadas.has(o.id))];
+
   return (
-    <main className="mx-auto max-w-[1600px] px-5 md:px-10">
-      <header className="flex flex-col gap-8 pt-14 pb-10 md:pt-20">
+    <main>
+      {conSala && (
+        <SalaObras obras={sala} lang={lang} d={d.obras}>
+          <h1 className="display-col mb-8">{d.obras.categorias[seccion]}</h1>
+          <Filtros lang={lang} categoria={seccion} encargo={encargo} d={d.obras} claro />
+        </SalaObras>
+      )}
+      <div className={`mx-auto max-w-[1600px] px-5 md:px-10 ${conSala ? "pt-16 md:pt-24" : ""}`}>
+      {!conSala && <header className="flex flex-col gap-8 pt-14 pb-10 md:pt-20">
         <h1 className="display">{d.obras.categorias[seccion]}</h1>
         {esEncargos ? (
           <Link
@@ -100,25 +117,15 @@ export default async function Galeria({
         ) : (
           <Filtros lang={lang} categoria={seccion} encargo={encargo} d={d.obras} />
         )}
-      </header>
+      </header>}
 
       {lista.length === 0 ? (
         <p className="py-24 text-tinta-media">{d.obras.vacio}</p>
       ) : (
-        <section className="grid grid-cols-1 gap-x-6 gap-y-14 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {lista.map((o, i) => (
-            <ObraCard
-              key={o.id}
-              obra={o}
-              lang={lang}
-              prioridad={i < 4}
-              sizes="(min-width: 1280px) 23vw, (min-width: 1024px) 30vw, (min-width: 640px) 45vw, 92vw"
-            />
-          ))}
-        </section>
+        <GrillaObras key={`${seccion}-${encargo}`} obras={enGrilla} lang={lang} d={d.obras} prioridad={!conSala} />
       )}
 
-      <p className="etiqueta mt-16 text-tinta-suave">{fmt(lista.length === 1 ? d.obras.cuentaUna : d.obras.cuentaVarias, { n: lista.length })}</p>
+      </div>
     </main>
   );
 }

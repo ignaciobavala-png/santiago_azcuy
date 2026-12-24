@@ -60,7 +60,7 @@ export function BotonCarrito({ obra, texto = "Agregar al carrito" }: { obra: Obr
   const { items, agregar, quitar } = useCarrito();
   const enCarrito = items.some((i) => i.id === obra.id);
   const item: ItemCarrito = { id: obra.id, slug: obra.slug, titulo: obra.titulo, imagen: obra.imagen, imagen_w: obra.imagen_w, imagen_h: obra.imagen_h, categoria: obra.categoria, precio: obra.precio, moneda: obra.moneda, pago_nacional: obra.pago_nacional, pago_internacional: obra.pago_internacional };
-  return <button type="button" onClick={() => enCarrito ? quitar(obra.id) : agregar(item)} className="etiqueta border border-luz/35 px-5 py-3 transition-colors hover:bg-luz hover:text-noche active:translate-y-px">{enCarrito ? "Quitar del carrito" : texto}</button>;
+  return <button type="button" onClick={() => enCarrito ? quitar(obra.id) : agregar(item)} className="etiqueta bg-noche px-6 py-4 text-luz transition-opacity hover:opacity-80 active:translate-y-px">{enCarrito ? "Quitar del carrito" : texto}</button>;
 }
 
 export function EnlaceCarrito({ lang, nav, className }: { lang: Lang; nav: string; className?: string }) {

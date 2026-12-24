@@ -154,23 +154,62 @@ body {
 }
 
 /*
-  Alto del carrusel de la home. La lamina + la ficha + el margen tiene que dar
-  menos de una pantalla: una pintura nunca puede pedir mas que eso, o habria que
-  scrollear para ver el cuadro entero. Se reservan 9rem para la ficha y el
-  margen inferior, y se mide con svh (en el celular vh mide con la barra de URL
-  retraida). Va en una variable para que la pista y la imagen midan lo mismo:
-  con el numero copiado en dos lados, tocarlo en uno solo rompe el ajuste.
+  Portada. La obra tiene que entrar completa en la primera pantalla, asi que el
+  alto de la lamina se descuenta de la ventana: en celular se reserva lugar para
+  la firma, el texto y la ficha; en escritorio van al costado y solo se resta el
+  aire. Se mide con svh (en el celular vh mide con la barra de URL retraida). El
+  aire vertical de la pista es para la sombra: el scroll la recorta al borde.
 */
 .carrusel {
-  --alto-slide: calc(100svh - var(--alto-barra) - 9rem);
+  --aire-slide: 2.25rem;
+  --alto-slide: max(15rem, calc(100svh - var(--alto-barra) - 25rem));
+}
+
+@media (min-width: 1024px) {
+  .carrusel {
+    --aire-slide: 4rem;
+    --alto-slide: max(18rem, calc(100svh - var(--alto-barra) - 2 * var(--aire-slide)));
+  }
 }
 
 .carrusel-pista {
-  height: var(--alto-slide);
+  height: calc(var(--alto-slide) + 2 * var(--aire-slide));
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent);
 }
 
 .carrusel-imagen {
   max-height: var(--alto-slide);
+}
+
+/* Fondo de la portada: la obra activa, desenfocada y oscurecida. El velo de la
+   izquierda cuida la lectura del texto y el de abajo lo funde con el pie. */
+.carrusel-ambiente {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background: var(--color-papel);
+}
+
+.carrusel-ambiente img {
+  position: absolute;
+  inset: -12%;
+  width: 124%;
+  height: 124%;
+  max-width: none;
+  object-fit: cover;
+  filter: blur(80px) saturate(1.5) brightness(0.62);
+  transition: opacity 1.2s ease;
+}
+
+.carrusel-ambiente::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to top, var(--color-papel), transparent 28%),
+    linear-gradient(to right, rgb(14 13 12 / 0.6), transparent 60%);
 }
 
 /* El cambio de tema no deberia parpadear, pero tampoco animar cada hover. */
@@ -212,4 +251,128 @@ body {
 
 .sin-barra::-webkit-scrollbar {
   display: none;
+}
+
+/*
+  Obra flotando en su ficha. El halo es la misma imagen desenfocada y solo se
+  mueve el lienzo: animar un blur de este tamano obligaria a repintarlo en cada
+  cuadro.
+*/
+.obra-halo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: translateY(4%) scale(1.08);
+  filter: blur(70px) saturate(1.3) brightness(1.5);
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+/* Foco sobre la pared: asegura luz (y sombra visible) en las obras oscuras. */
+.obra-flotante::before {
+  content: "";
+  position: absolute;
+  inset: -45% -40%;
+  background: radial-gradient(closest-side, #57504a, rgb(87 80 74 / 0.45) 55%, transparent);
+  pointer-events: none;
+}
+
+.obra-lienzo {
+  box-shadow:
+    0 2px 6px rgb(0 0 0 / 0.4),
+    0 28px 50px -12px rgb(0 0 0 / 0.75),
+    0 60px 90px -30px rgb(0 0 0 / 0.8);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .obra-lienzo {
+    animation: flotar 9s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes flotar {
+  from { transform: translateY(5px); }
+  to   { transform: translateY(-7px); }
+}
+
+/*
+  Sala de obras. --cm es cuantos pixeles mide un centimetro: sale de que la obra
+  mas alta entre en la pared y la mas ancha en la pantalla, y como es el mismo
+  para todas la escala entre ellas es la real.
+*/
+.sala {
+  --alto-sala: clamp(30rem, calc(100svh - var(--alto-barra)), 60rem);
+  height: var(--alto-sala);
+  color: var(--color-luz);
+  background: linear-gradient(#4a443d, #746b61 40%, #665e54 86%, #3d3731 86%, #3d3731 calc(86% + 4px), #2a2520 calc(86% + 4px), #191613);
+}
+
+.sala-pista {
+  --cm: min(calc(var(--alto-sala) * 0.58 / var(--max-alto)), calc(76vw / var(--max-ancho)));
+  cursor: grab;
+  user-select: none;
+}
+
+.sala-pista:active {
+  cursor: grabbing;
+}
+
+.sala-muro,
+.sala-obra {
+  height: 86%;
+}
+
+.sala-obra {
+  position: relative;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 1.75rem;
+  flex: none;
+  width: calc(var(--ancho) * var(--cm));
+  margin-inline: 9vw;
+}
+
+/* Foco de la obra sobre la pared. */
+.sala-obra::before {
+  content: "";
+  position: absolute;
+  inset: 0 -16vw;
+  background: radial-gradient(50% 56% at 50% 48%, rgb(255 240 214 / 0.42), rgb(255 240 214 / 0.14) 55%, transparent);
+  pointer-events: none;
+}
+
+.sala-cuadro {
+  position: relative;
+  width: 100%;
+  height: auto;
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.5),
+    0 14px 22px -4px rgb(0 0 0 / 0.5),
+    0 34px 60px -10px rgb(0 0 0 / 0.45);
+}
+
+.sala-cedula {
+  position: relative;
+  width: 11rem;
+  padding: 0.6rem 0.75rem;
+  background: var(--color-luz);
+  color: var(--color-noche);
+  font-size: 0.6875rem;
+  line-height: 1.4;
+  box-shadow: 0 3px 6px rgb(0 0 0 / 0.35);
+}
+
+@media (min-width: 1024px) {
+  .sala-obra {
+    margin-inline: 5vw calc(5vw + 12.5rem);
+  }
+
+  .sala-cedula {
+    position: absolute;
+    bottom: 26%;
+    left: calc(100% + 1.5rem);
+  }
 }

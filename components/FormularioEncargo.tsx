@@ -43,6 +43,7 @@ export function FormularioEncargo({ lang, d }: { lang: Lang; d: Diccionario["enc
 
   const [estado, setEstado] = useState<Estado>("editando");
   const [avisoEmail, setAvisoEmail] = useState(false);
+  const [enlaceWhatsapp, setEnlaceWhatsapp] = useState<string | null>(null);
   const [paso, setPaso] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -142,6 +143,7 @@ export function FormularioEncargo({ lang, d }: { lang: Lang; d: Diccionario["enc
       if (!res.ok) throw new Error(data.error ?? d.errorEnvio);
 
       setAvisoEmail(Boolean(data.avisoEmail));
+      setEnlaceWhatsapp(data.whatsapp ?? null);
       setEstado("ok");
       setPaso(null);
     } catch (err) {
@@ -156,7 +158,12 @@ export function FormularioEncargo({ lang, d }: { lang: Lang; d: Diccionario["enc
       <div role="status" className="border-t border-linea pt-8">
         <h2 className="titular">{d.exitoTitulo}</h2>
         <p className="mt-4 max-w-md leading-relaxed text-tinta-media">{d.exitoTexto}</p>
-        {avisoEmail && <p className="mt-4 max-w-md text-sm text-amber-200">{lang === "es" ? "La solicitud quedó registrada, pero el aviso automático por email tuvo un problema. No hace falta enviarla de nuevo." : "Your request was saved, but the automatic email alert could not be sent. You do not need to send it again."}</p>}
+        {enlaceWhatsapp && (
+          <a href={enlaceWhatsapp} target="_blank" rel="noopener noreferrer" className="etiqueta mt-8 inline-block border border-tinta bg-tinta px-6 py-3 text-papel transition-opacity hover:opacity-80">
+            {lang === "es" ? "Continuar por WhatsApp" : "Continue on WhatsApp"}
+          </a>
+        )}
+        {avisoEmail && !enlaceWhatsapp && <p className="mt-4 max-w-md text-sm text-amber-200">{lang === "es" ? "La solicitud quedó registrada, pero el aviso automático por email tuvo un problema. No hace falta enviarla de nuevo." : "Your request was saved, but the automatic email alert could not be sent. You do not need to send it again."}</p>}
       </div>
     );
   }

@@ -25,12 +25,7 @@ export default async function Musica({ params }: { params: Promise<{ lang: Lang 
 
   return (
     <main className="mx-auto max-w-[1600px] px-5 pt-14 md:px-10 md:pt-20">
-      <header className="grid gap-8 md:grid-cols-12">
-        <h1 className="display md:col-span-7">{d.titulo}</h1>
-        <p className="max-w-sm self-end text-[1.0625rem] leading-relaxed text-tinta-media md:col-span-4 md:col-start-9">
-          {d.intro}
-        </p>
-      </header>
+      <h1 className="display">{d.titulo}</h1>
 
       {/* Spotify primero: es donde los temas estan como discos, con la ficha
           completa. El iframe es de Spotify, asi que no cuesta storage ni egress. */}

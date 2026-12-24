@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { EnConstruccion } from "@/components/EnConstruccion";
+import { SobreIndice } from "@/components/SobreIndice";
 import { ruta, type Lang } from "@/lib/i18n";
 import { dic } from "@/lib/textos";
 import { texto } from "@/lib/consultas";
@@ -21,9 +21,9 @@ export default async function Pagina({ params }: { params: Promise<{ lang: Lang 
   const d = await dic(lang);
   const [bio, media] = await Promise.all([texto("biografia", lang), sobreGaleria()]);
 
-  // Sin biografia cargada y sin material: el placeholder de siempre.
+  // Sin biografia cargada y sin material: indice de lo que ya esta publicado.
   if (!bio && media.length === 0) {
-    return <EnConstruccion titulo={d.sobre.titulo} nota={d.sobre.nota} mientras={d.err.mientras} lang={lang} />;
+    return <SobreIndice lang={lang} d={d} />;
   }
 
   return (

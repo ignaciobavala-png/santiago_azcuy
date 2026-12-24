@@ -61,6 +61,16 @@ export const ETIQUETAS: Record<string, string> = {
   "obras.vendido": "Ficha — vendido",
   "obras.noDisponible": "Ficha — no disponible",
   "obras.consultar": "Botón de consulta",
+  "obras.sala": "Sala — nombre para lectores de pantalla",
+  "obras.salaAyuda": "Sala — aclaración al pie",
+  "obras.salaAnterior": "Sala — flecha anterior",
+  "obras.salaSiguiente": "Sala — flecha siguiente",
+  "obras.periodo": "Filtro por período — nombre",
+  "obras.periodoReciente": "Filtro — período reciente",
+  "obras.periodoAntes": "Filtro — período más antiguo",
+  "obras.periodoSin": "Filtro — obras sin fecha",
+  "obras.verMas": "Botón para ver más obras",
+  "obras.mostrando": "Cuántas obras se están viendo",
   "obras.mas": "Enlace a más obras de la categoría",
   "obras.categorias.figurativo": "Categoría figurativo",
   "obras.categorias.abstracto": "Categoría abstracto",
@@ -114,7 +124,6 @@ export const ETIQUETAS: Record<string, string> = {
 
   // Música
   "musica.titulo": "Título de la página",
-  "musica.intro": "Bajada",
   "musica.escuchar": "Título del bloque de Spotify",
   "musica.albumes": "Título del bloque de álbumes",
   "musica.albumesNota": "Nota al lado de los álbumes",
@@ -151,14 +160,14 @@ export const ETIQUETAS: Record<string, string> = {
 
   // Sobre / contacto / pie
   "sobre.titulo": "Título de la página",
-  "sobre.nota": "Texto provisorio",
+  "sobre.frase": "Frase grande (mientras no haya biografía)",
   "contacto.titulo": "Título de la página",
-  "contacto.nota": "Texto provisorio (solo si no hay WhatsApp cargado)",
   "contacto.intro": "Texto de la página",
   "contacto.escribir": "Botón de WhatsApp",
   "contacto.encargo": "Enlace a encargos",
   "contacto.mensaje": "Mensaje de WhatsApp — contacto",
   "contacto.mensajeObra": "Mensaje de WhatsApp — consulta por obra",
+  "contacto.mensajeEncargo": "Mensaje de WhatsApp — encargo",
 
   // 404 y buscadores
   "err.titulo": "Número grande",
