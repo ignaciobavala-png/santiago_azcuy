@@ -153,7 +153,12 @@ export const ETIQUETAS: Record<string, string> = {
   "sobre.titulo": "Título de la página",
   "sobre.nota": "Texto provisorio",
   "contacto.titulo": "Título de la página",
-  "contacto.nota": "Texto provisorio",
+  "contacto.nota": "Texto provisorio (solo si no hay WhatsApp cargado)",
+  "contacto.intro": "Texto de la página",
+  "contacto.escribir": "Botón de WhatsApp",
+  "contacto.encargo": "Enlace a encargos",
+  "contacto.mensaje": "Mensaje de WhatsApp — contacto",
+  "contacto.mensajeObra": "Mensaje de WhatsApp — consulta por obra",
 
   // 404 y buscadores
   "err.titulo": "Número grande",

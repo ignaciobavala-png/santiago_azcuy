@@ -165,7 +165,7 @@ const es = {
     lamina: "{titulo}, lámina {n}",
   },
   sobre: { titulo: "Sobre", nota: "Biografía, statement y recorrido. Pendiente de carga." },
-  contacto: { titulo: "Contacto", nota: "Formulario de consulta. Pendiente de carga." },
+  contacto: { titulo: "Contacto", nota: "Formulario de consulta. Pendiente de carga.", intro: "Consultas sobre obras, compras y exposiciones.", escribir: "Escribir por WhatsApp", encargo: "Solicitar una obra por encargo →", mensaje: "Hola Santiago, te escribo desde tu web.", mensajeObra: "Hola Santiago, me interesa la obra “{titulo}”." },
   meta: {
     descripcion:
       "Obra de Santiago Azcuy: pintura, dibujo, música, arquitectura y El Aprendiz.",
@@ -318,7 +318,7 @@ const en: typeof es = {
     lamina: "{titulo}, plate {n}",
   },
   sobre: { titulo: "About", nota: "Biography, statement and background. Not loaded yet." },
-  contacto: { titulo: "Contact", nota: "Enquiry form. Not loaded yet." },
+  contacto: { titulo: "Contact", nota: "Enquiry form. Not loaded yet.", intro: "Enquiries about works, purchases and exhibitions.", escribir: "Write on WhatsApp", encargo: "Request a commissioned work →", mensaje: "Hi Santiago, I'm writing from your website.", mensajeObra: "Hi Santiago, I'm interested in the work “{titulo}”." },
   meta: {
     descripcion:
       "The work of Santiago Azcuy: painting, drawing, music, architecture and The Apprentice.",

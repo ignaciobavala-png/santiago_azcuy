@@ -5,6 +5,8 @@ import { obra, obras } from "@/lib/consultas";
 import { srcSet, url } from "@/lib/media";
 import { IDIOMAS, fmt, ruta, type Lang } from "@/lib/i18n";
 import { dic } from "@/lib/textos";
+import { whatsappLink } from "@/lib/whatsapp";
+import { numeroWhatsApp } from "@/lib/whatsapp-sitio";
 import { ficha } from "@/lib/tipos";
 import { ObraCard } from "@/components/ObraCard";
 import { BotonCarrito } from "@/components/market/Carrito";
@@ -44,6 +46,13 @@ export default async function PaginaObra({
   const d = await dic(lang);
   const o = await obra(slug);
   if (!o) notFound();
+
+  // Consultar abre WhatsApp con la obra ya nombrada; sin numero cargado, Contacto.
+  const sitio = process.env.NEXT_PUBLIC_SITE_URL;
+  const consulta = whatsappLink(
+    await numeroWhatsApp(),
+    [fmt(d.contacto.mensajeObra, { titulo: o.titulo }), sitio ? new URL(ruta(lang, `/galeria/${o.slug}`), sitio).href : ""].filter(Boolean).join("\n"),
+  );
 
   // Las relacionadas salen del mismo grupo que la obra: si esta ofrecida por
   // encargo, de Encargos; si no, de su categoria sin las ofrecidas.
@@ -114,7 +123,8 @@ export default async function PaginaObra({
               <BotonCarrito obra={o} />
             </div>
           ) : <Link
-            href={ruta(lang, "/contacto")}
+            href={consulta ?? ruta(lang, "/contacto")}
+            {...(consulta ? { target: "_blank", rel: "noopener noreferrer" } : {})}
             className="etiqueta mt-12 inline-block border border-luz/25 px-6 py-3 transition-colors hover:bg-luz hover:text-noche"
           >
             {d.obras.consultar}
