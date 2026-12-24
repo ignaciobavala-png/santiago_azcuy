@@ -47,7 +47,7 @@ export async function registrarLead(email: string) {
  * cual: sirven para encontrar la frase en el texto original y citar ese.
  */
 const FRASES = [
-  "quién sería capaz de arriesgarlo todo por el impulso de saber algo más",
+  "pero quién sería capaz de arriesgarlo todo por el impulso de saber algo más",
   "últimamente todo aquello le parecía rutinario y aburrido",
   "no tenía idea cuánto tiempo le llevaría aquella aventura",
   "rumbo a las montañas del sur donde encontraría quizás grandes secretos",
@@ -124,7 +124,7 @@ const armarMuestra = unstable_cache(
       })),
     };
   },
-  ["libro-muestra-1"],
+  ["libro-muestra-2"],
   { revalidate: 3600 },
 );
 
