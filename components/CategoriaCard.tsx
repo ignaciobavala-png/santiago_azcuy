@@ -35,26 +35,30 @@ export function CategoriaCard({
 
   return (
     <Link href={ruta(lang, `/galeria?categoria=${categoria}`)} className="group block">
-      <figure className="relative aspect-[4/5] overflow-hidden bg-papel-alt">
+      {/* La obra va entera, nunca recortada; el hueco lo llena su propio color. */}
+      <figure className="categoria-marco relative isolate overflow-hidden">
         {obras.map((o, i) => (
-          <img
+          <div
             key={o.id}
-            src={url(o.imagen, "md")}
-            srcSet={srcSet(o.imagen)}
-            sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 92vw"
-            alt=""
             aria-hidden={i !== activo}
-            loading={i === 0 ? "eager" : "lazy"}
-            decoding="async"
-            className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-[1200ms] ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.03] ${
-              i === activo ? "opacity-100" : "opacity-0"
-            }`}
-          />
+            className={`absolute inset-0 transition-opacity duration-[1200ms] ease-[cubic-bezier(.16,1,.3,1)] ${i === activo ? "opacity-100" : "opacity-0"}`}
+          >
+            <img src={url(o.imagen, "sm")} alt="" loading={i === 0 ? "eager" : "lazy"} className="categoria-halo" />
+            <img
+              src={url(o.imagen, "md")}
+              srcSet={srcSet(o.imagen)}
+              sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 92vw"
+              alt=""
+              loading={i === 0 ? "eager" : "lazy"}
+              decoding="async"
+              className="categoria-obra transition-transform duration-[900ms] ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.03]"
+            />
+          </div>
         ))}
       </figure>
       <figcaption className="mt-3 flex items-baseline justify-between gap-4">
-        <span className="titular">{etiqueta}</span>
-        <span className="etiqueta text-tinta-suave">{cuenta}</span>
+        <span className="text-2xl tracking-tight md:text-[1.75rem]">{etiqueta}</span>
+        <span className="etiqueta text-tinta-media">{cuenta}</span>
       </figcaption>
     </Link>
   );

@@ -81,7 +81,7 @@ export async function POST(req: Request) {
   const destino = txt(cuerpo.destino, 40);
 
   const telefono = opcional(cuerpo.whatsapp, 40);
-  if (!nombre || !telefono || !descripcion || !tipoProyecto || !destino) {
+  if (!nombre || !telefono || !descripcion || !tipoProyecto) {
     return NextResponse.json({ error: t.requerido }, { status: 400 });
   }
   if (email && !EMAIL.test(email)) {
@@ -90,7 +90,7 @@ export async function POST(req: Request) {
   if (!(TIPOS_ENCARGO as readonly string[]).includes(tipoProyecto)) {
     return NextResponse.json({ error: t.requerido }, { status: 400 });
   }
-  if (!(DESTINOS_ENCARGO as readonly string[]).includes(destino)) {
+  if (destino && !(DESTINOS_ENCARGO as readonly string[]).includes(destino)) {
     return NextResponse.json({ error: t.requerido }, { status: 400 });
   }
 
@@ -113,7 +113,7 @@ export async function POST(req: Request) {
         pais: opcional(cuerpo.pais, 120),
         tipo_proyecto: tipoProyecto,
         tipo_otro: opcional(cuerpo.tipoOtro, 160),
-        destino,
+        destino: destino || null,
         destino_otro: opcional(cuerpo.destinoOtro, 160),
         referencias: opcional(cuerpo.referencias, 2000),
       })
@@ -135,7 +135,7 @@ export async function POST(req: Request) {
       telefono,
       ciudad: opcional(cuerpo.ciudad, 120),
       pais: opcional(cuerpo.pais, 120),
-      mensaje: [`Tipo: ${tipoProyecto}${cuerpo.tipoOtro ? ` · ${txt(cuerpo.tipoOtro, 160)}` : ""}`, `Destino: ${destino}${cuerpo.destinoOtro ? ` · ${txt(cuerpo.destinoOtro, 160)}` : ""}`, `Descripción: ${descripcion}`, opcional(cuerpo.referencias, 2000) ? `Referencias: ${txt(cuerpo.referencias, 2000)}` : "", `Adjuntos: ${adjuntos.length}`].filter(Boolean).join("\n"),
+      mensaje: [`Tipo: ${tipoProyecto}${cuerpo.tipoOtro ? ` · ${txt(cuerpo.tipoOtro, 160)}` : ""}`, `Destino: ${destino || "No informado"}${cuerpo.destinoOtro ? ` · ${txt(cuerpo.destinoOtro, 160)}` : ""}`, `Descripción: ${descripcion}`, opcional(cuerpo.referencias, 2000) ? `Referencias: ${txt(cuerpo.referencias, 2000)}` : "", `Adjuntos: ${adjuntos.length}`].filter(Boolean).join("\n"),
       origen: "encargo",
       total: 0,
       senia_total: 0,
@@ -146,8 +146,8 @@ export async function POST(req: Request) {
     const { data: marketConfig } = await db.from("market_config").select("emails_aviso,instrucciones_pago,porcentajes_senia,whatsapp").eq("id", true).maybeSingle();
     let avisoEmail = false;
     if (marketConfig) {
-      const pct = Number((marketConfig.porcentajes_senia as Record<string, number>).encargos ?? 30);
-      const resumen = [`Nueva solicitud de encargo`, `Nombre: ${nombre}`, `Email: ${email || "No informado"}`, `Teléfono: ${telefono}`, `Ubicación: ${[opcional(cuerpo.ciudad, 120), opcional(cuerpo.pais, 120)].filter(Boolean).join(", ") || "No informada"}`, `Tipo: ${tipoProyecto}${cuerpo.tipoOtro ? ` · ${txt(cuerpo.tipoOtro,160)}` : ""}`, `Destino: ${destino}${cuerpo.destinoOtro ? ` · ${txt(cuerpo.destinoOtro,160)}` : ""}`, `Seña configurable actual para encargos: ${pct}%`, `Adjuntos: ${adjuntos.length}`, "", `Descripción: ${descripcion}`, txt(cuerpo.referencias, 2000) ? `\nReferencias: ${txt(cuerpo.referencias, 2000)}` : ""].filter(Boolean).join("\n");
+      const pct = Number((marketConfig.porcentajes_senia as Record<string, number> | null)?.encargos ?? 30);
+      const resumen = [`Nueva solicitud de encargo`, `Nombre: ${nombre}`, `Email: ${email || "No informado"}`, `Teléfono: ${telefono}`, `Ubicación: ${[opcional(cuerpo.ciudad, 120), opcional(cuerpo.pais, 120)].filter(Boolean).join(", ") || "No informada"}`, `Tipo: ${tipoProyecto}${cuerpo.tipoOtro ? ` · ${txt(cuerpo.tipoOtro,160)}` : ""}`, `Destino: ${destino || "No informado"}${cuerpo.destinoOtro ? ` · ${txt(cuerpo.destinoOtro,160)}` : ""}`, `Seña configurable actual para encargos: ${pct}%`, `Adjuntos: ${adjuntos.length}`, "", `Descripción: ${descripcion}`, txt(cuerpo.referencias, 2000) ? `\nReferencias: ${txt(cuerpo.referencias, 2000)}` : ""].filter(Boolean).join("\n");
       try { await enviarAvisoMarket({ config: marketConfig, asunto: "Nueva solicitud de encargo", texto: resumen, replyTo: email }); }
       catch (e) { avisoEmail = true; console.error("[market] no se pudo enviar el aviso de encargo:", e); }
     }

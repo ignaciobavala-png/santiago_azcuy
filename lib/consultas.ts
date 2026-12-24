@@ -33,6 +33,20 @@ export async function obras(filtros: {
   return (data ?? []) as Obra[];
 }
 
+/** El recorrido de la ficha: las obras de su mismo grupo, en el orden de la galeria. */
+export async function recorrido(o: Obra): Promise<Pick<Obra, "id" | "slug" | "titulo">[]> {
+  let q = supabase
+    .from("obras")
+    .select("id,slug,titulo")
+    .eq("ofrecer_encargo", o.ofrecer_encargo)
+    .order("anio", { ascending: false, nullsFirst: false })
+    .order("orden")
+    .order("id");
+  if (!o.ofrecer_encargo) q = q.eq("categoria", o.categoria);
+  const { data } = await q;
+  return (data ?? []) as Pick<Obra, "id" | "slug" | "titulo">[];
+}
+
 export async function obra(slug: string): Promise<Obra | null> {
   const { data } = await supabase.from("obras").select(CAMPOS).eq("slug", slug).maybeSingle();
   return (data as Obra) ?? null;

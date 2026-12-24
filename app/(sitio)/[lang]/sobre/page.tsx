@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { SobreIndice } from "@/components/SobreIndice";
-import { ruta, type Lang } from "@/lib/i18n";
+import { SobreApertura, SobreCapitulos } from "@/components/SobreIndice";
+import type { Lang } from "@/lib/i18n";
 import { dic } from "@/lib/textos";
 import { texto } from "@/lib/consultas";
 import { sobreGaleria } from "@/lib/sobre";
@@ -21,28 +20,15 @@ export default async function Pagina({ params }: { params: Promise<{ lang: Lang 
   const d = await dic(lang);
   const [bio, media] = await Promise.all([texto("biografia", lang), sobreGaleria()]);
 
-  // Sin biografia cargada y sin material: indice de lo que ya esta publicado.
-  if (!bio && media.length === 0) {
-    return <SobreIndice lang={lang} d={d} />;
-  }
-
   return (
-    <main className="mx-auto max-w-[1600px] px-5 pt-14 pb-32 md:px-10 md:pt-20">
-      <h1 className="display">{d.sobre.titulo}</h1>
+    <main>
+      <SobreApertura d={d} />
 
+      {(bio || media.length > 0) && <div className="mx-auto max-w-[1600px] px-5 pt-20 pb-16 md:px-10">
       {bio && (
-        <p className="mt-10 max-w-prose whitespace-pre-line leading-relaxed text-tinta-media">
+        <p className="max-w-prose whitespace-pre-line text-[1.0625rem] leading-relaxed text-tinta-media">
           {bio}
         </p>
-      )}
-
-      {media.length === 0 && (
-        <Link
-          href={ruta(lang, "/galeria")}
-          className="etiqueta mt-8 inline-block underline-offset-8 hover:underline"
-        >
-          {d.err.mientras}
-        </Link>
       )}
 
       {media.length > 0 && (
@@ -101,6 +87,9 @@ export default async function Pagina({ params }: { params: Promise<{ lang: Lang 
           )}
         </div>
       )}
+      </div>}
+
+      <SobreCapitulos lang={lang} d={d} />
     </main>
   );
 }

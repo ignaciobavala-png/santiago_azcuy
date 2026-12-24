@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import { FormularioEncargo } from "@/components/FormularioEncargo";
+import { VitrinaEncargos } from "@/components/VitrinaEncargos";
+import { obras } from "@/lib/consultas";
 import { type Lang } from "@/lib/i18n";
 import { dic } from "@/lib/textos";
+import { whatsappLink } from "@/lib/whatsapp";
+import { numeroWhatsApp } from "@/lib/whatsapp-sitio";
 
 export const revalidate = 3600;
 
@@ -15,42 +19,33 @@ export async function generateMetadata({
 }
 
 /**
- * Proyectos por encargo. La columna izquierda explica el encuadre (que se
- * recibe, como se evalua) y la derecha tiene el formulario: quien llega de un
- * enlace directo entiende el proceso sin tener que buscar.
- *
- * El lado a lado recien arranca en `lg`: en tablet la columna del titulo queda
- * demasiado angosta y la palabra mas larga ("Proyectos") desbordaba sobre las
- * casillas del formulario. Apilado, en cambio, hay ancho de sobra para los dos.
- * Y el titulo usa `.display-col` en vez de `.display`, que esta calibrado para
- * el ancho completo de la home.
+ * Encargos en una pantalla: de un lado los tres pasos, del otro obras que ya se
+ * hicieron por encargo. El encuadre largo (como se evalua) queda plegado abajo.
  */
 export default async function Encargos({ params }: { params: Promise<{ lang: Lang }> }) {
   const { lang } = await params;
-  const d = await dic(lang);
+  const [d, hechas, numero] = await Promise.all([dic(lang), obras({ encargo: true, limite: 6 }), numeroWhatsApp()]);
 
   return (
-    <main className="mx-auto max-w-[1600px] px-5 pt-14 pb-24 md:px-10 md:pt-20">
-      <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
-        <header className="lg:col-span-5">
-          <h1 className="display-col">{d.encargos.titulo}</h1>
-          <p className="mt-8 max-w-md leading-relaxed text-tinta-media">{d.encargos.intro}</p>
-          <p className="mt-4 max-w-md leading-relaxed text-tinta-media">{d.encargos.evaluacion}</p>
+    <main>
+      <VitrinaEncargos obras={hechas} epigrafe={d.encargos.hechas}>
+        <h1 className="display-col text-balance">{d.encargos.titulo}</h1>
+        <p className="mt-5 mb-10 max-w-md leading-relaxed text-tinta/80">{d.encargos.bajada}</p>
+        <FormularioEncargo lang={lang} d={d.encargos} directo={whatsappLink(numero, d.contacto.mensajeEncargoDirecto)} />
+      </VitrinaEncargos>
 
-          <p className="etiqueta mt-10 text-tinta-suave">{d.encargos.recibeTitulo}</p>
-          <p className="mt-3 max-w-md leading-relaxed">{d.encargos.recibe}</p>
-
-          <p className="mt-10 text-sm text-tinta-suave">{d.encargos.obligatorio}</p>
-        </header>
-
-        <div className="lg:col-span-6 lg:col-start-7">
-          <FormularioEncargo lang={lang} d={d.encargos} />
-        </div>
+      <div className="mx-auto max-w-[1600px] px-5 pt-10 pb-20 md:px-10">
+        <details className="group border-y border-linea">
+          <summary className="flex cursor-pointer list-none items-center justify-between py-6 text-lg tracking-tight [&::-webkit-details-marker]:hidden">
+            {d.encargos.comoTitulo}
+            <span className="text-2xl font-light transition-transform group-open:rotate-45" aria-hidden>+</span>
+          </summary>
+          <div className="grid gap-6 pb-8 leading-relaxed text-tinta-media md:grid-cols-2 md:gap-12">
+            <p>{d.encargos.evaluacion}</p>
+            <p>{d.encargos.cierre}</p>
+          </div>
+        </details>
       </div>
-
-      <p className="mt-16 max-w-3xl border-t border-linea pt-8 text-sm leading-relaxed text-tinta-media">
-        {d.encargos.cierre}
-      </p>
     </main>
   );
 }

@@ -376,3 +376,76 @@ body {
     left: calc(100% + 1.5rem);
   }
 }
+
+/* Cada paso del encargo entra suave; el foco ya va a la pregunta. */
+@media (prefers-reduced-motion: no-preference) {
+  .paso-entra {
+    animation: entrar 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+}
+
+/* Tres obras a distinta altura y tamano en la apertura de Sobre. */
+.sobre-trio {
+  position: relative;
+  height: min(74svh, 46rem);
+}
+
+.sobre-trio > div {
+  position: absolute;
+}
+
+.sobre-trio > div:nth-child(1) { width: 58%; top: 22%; left: 20%; z-index: 2; }
+.sobre-trio > div:nth-child(2) { width: 38%; top: 0; left: 62%; z-index: 1; }
+.sobre-trio > div:nth-child(3) { width: 34%; bottom: 0; left: 0; z-index: 3; }
+.sobre-trio > div:nth-child(2) img { animation-duration: 12s; animation-delay: -4s; }
+.sobre-trio > div:nth-child(3) img { animation-duration: 7s; animation-delay: -2s; }
+
+@media (max-width: 1023px) {
+  .sobre-trio { height: 96vw; max-height: 40rem; }
+}
+
+/* Entre capitulos el color se funde arriba y abajo, sin cortes. */
+.sobre-ambiente::after {
+  background: linear-gradient(var(--color-papel), rgb(14 13 12 / 0.25) 35% 65%, var(--color-papel));
+}
+
+.sobre-imagen {
+  box-shadow:
+    0 2px 6px rgb(0 0 0 / 0.4),
+    0 28px 50px -12px rgb(0 0 0 / 0.75);
+}
+
+/*
+  Indice de Galeria: el marco se mide contra la ventana para que las categorias
+  entren completas, con su titulo, sin bajar. 14.5rem son el encabezado de la
+  pagina y el pie de la tarjeta.
+*/
+.categoria-marco {
+  height: 54svh;
+  background: var(--color-papel-alt);
+}
+
+@media (min-width: 1024px) {
+  .categoria-marco {
+    height: max(20rem, calc(100svh - var(--alto-barra) - 14.5rem));
+  }
+}
+
+.categoria-halo {
+  position: absolute;
+  inset: -15%;
+  width: 130%;
+  height: 130%;
+  max-width: none;
+  object-fit: cover;
+  filter: blur(45px) saturate(1.4) brightness(0.6);
+}
+
+.categoria-obra {
+  position: absolute;
+  inset: 8%;
+  width: 84%;
+  height: 84%;
+  object-fit: contain;
+  filter: drop-shadow(0 18px 24px rgb(0 0 0 / 0.55));
+}

@@ -1,24 +1,24 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   procesarAdjunto,
   subirAdjuntoFirmado,
   type AdjuntoListo,
 } from "@/lib/imagen-navegador";
 import { MAX_ADJUNTOS, TIPOS_ENCARGO, DESTINOS_ENCARGO } from "@/lib/tipos";
-import type { Diccionario, Lang } from "@/lib/i18n";
-
-const EMAIL = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i;
+import { fmt, type Diccionario, type Lang } from "@/lib/i18n";
 
 const entrada =
-  "w-full border border-linea bg-transparent px-3.5 py-2.5 text-[0.9375rem] text-tinta outline-none transition-colors placeholder:text-tinta-suave focus:border-tinta";
-const label = "etiqueta mb-1.5 block text-tinta-media";
+  "w-full border border-tinta/30 bg-papel/45 px-4 py-3 text-base text-tinta outline-none transition-colors placeholder:text-tinta/55 focus:border-tinta";
+const label = "etiqueta mb-2 block text-tinta/80";
+const PASOS = 3;
 
 type Estado = "editando" | "enviando" | "ok";
 
 /**
- * Formulario de Proyectos por Encargo.
+ * Encargo en tres pasos: que, como y quien. Se pide lo minimo para que Santiago
+ * pueda responder; medidas, plazos y precio se hablan despues, por WhatsApp.
  *
  * Los adjuntos se comprimen en el navegador y suben directo a Supabase con una
  * URL firmada que pide al server, asi que el archivo nunca pasa por Vercel ni
@@ -26,26 +26,34 @@ type Estado = "editando" | "enviando" | "ok";
  * estan arriba se crea la solicitud, y si esa escritura falla el server borra
  * los archivos que ya se habian subido.
  */
-export function FormularioEncargo({ lang, d }: { lang: Lang; d: Diccionario["encargos"] }) {
+export function FormularioEncargo({ lang, d, directo }: { lang: Lang; d: Diccionario["encargos"]; directo: string | null }) {
   const [nombre, setNombre] = useState("");
-  const [email, setEmail] = useState("");
   const [whatsapp, setWhatsapp] = useState("");
-  const [ciudad, setCiudad] = useState("");
-  const [pais, setPais] = useState("");
   const [tipoProyecto, setTipoProyecto] = useState("");
-  const [tipoOtro, setTipoOtro] = useState("");
   const [descripcion, setDescripcion] = useState("");
   const [destino, setDestino] = useState("");
-  const [destinoOtro, setDestinoOtro] = useState("");
-  const [referencias, setReferencias] = useState("");
   const [archivos, setArchivos] = useState<File[]>([]);
   const [website, setWebsite] = useState("");
 
+  const [etapa, setEtapa] = useState(1);
+  const titulo = useRef<HTMLHeadingElement>(null);
   const [estado, setEstado] = useState<Estado>("editando");
   const [avisoEmail, setAvisoEmail] = useState(false);
   const [enlaceWhatsapp, setEnlaceWhatsapp] = useState<string | null>(null);
   const [paso, setPaso] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  // Al cambiar de paso el foco va a la pregunta nueva, para teclado y lectores.
+  const previa = useRef(1);
+  useEffect(() => {
+    if (previa.current !== etapa) titulo.current?.focus();
+    previa.current = etapa;
+  }, [etapa]);
+
+  function ir(n: number) {
+    setError(null);
+    setEtapa(n);
+  }
 
   function sumarArchivos(files: FileList | null) {
     if (!files || files.length === 0) return;
@@ -74,12 +82,14 @@ export function FormularioEncargo({ lang, d }: { lang: Lang; d: Diccionario["enc
     e.preventDefault();
     setError(null);
 
-    if (!nombre.trim()) return setError(d.campos.nombre);
-    if (!whatsapp.trim()) return setError(d.campos.whatsapp);
-    if (email.trim() && !EMAIL.test(email.trim())) return setError(d.errorMail);
-    if (descripcion.trim().length < 20) return setError(d.errorCorto);
-    if (!tipoProyecto) return setError(d.campos.tipoProyecto);
-    if (!destino) return setError(d.campos.destino);
+    if (etapa === 1) return;
+    if (descripcion.trim().length < 10) {
+      setEtapa(2);
+      return setError(d.errorCorto);
+    }
+    if (etapa === 2) return ir(3);
+    if (!nombre.trim()) return setError(d.errorNombre);
+    if (whatsapp.replace(/\D/g, "").length < 6) return setError(d.errorWhatsapp);
 
     setEstado("enviando");
     try {
@@ -120,16 +130,10 @@ export function FormularioEncargo({ lang, d }: { lang: Lang; d: Diccionario["enc
         body: JSON.stringify({
           lang,
           nombre,
-          email,
           whatsapp,
-          ciudad,
-          pais,
           tipoProyecto,
-          tipoOtro,
           descripcion,
           destino,
-          destinoOtro,
-          referencias,
           website,
           archivos: subidas.map((s, i) => ({
             path: s.path,
@@ -155,11 +159,11 @@ export function FormularioEncargo({ lang, d }: { lang: Lang; d: Diccionario["enc
 
   if (estado === "ok") {
     return (
-      <div role="status" className="border-t border-linea pt-8">
+      <div role="status">
         <h2 className="titular">{d.exitoTitulo}</h2>
-        <p className="mt-4 max-w-md leading-relaxed text-tinta-media">{d.exitoTexto}</p>
+        <p className="mt-4 max-w-md leading-relaxed text-tinta/80">{d.exitoTexto}</p>
         {enlaceWhatsapp && (
-          <a href={enlaceWhatsapp} target="_blank" rel="noopener noreferrer" className="etiqueta mt-8 inline-block border border-tinta bg-tinta px-6 py-3 text-papel transition-opacity hover:opacity-80">
+          <a href={enlaceWhatsapp} target="_blank" rel="noopener noreferrer" className="etiqueta mt-8 inline-block bg-tinta px-6 py-4 text-papel transition-opacity hover:opacity-80">
             {lang === "es" ? "Continuar por WhatsApp" : "Continue on WhatsApp"}
           </a>
         )}
@@ -168,164 +172,149 @@ export function FormularioEncargo({ lang, d }: { lang: Lang; d: Diccionario["enc
     );
   }
 
+  const enviando = estado === "enviando";
+
   return (
-    <form onSubmit={enviar} className="flex flex-col gap-7" noValidate>
+    <form onSubmit={enviar} noValidate>
       {/* Honeypot: invisible para una persona, tentador para un bot. */}
       <div className="hidden" aria-hidden>
         <label>
           No completar
-          <input
-            type="text"
-            tabIndex={-1}
-            autoComplete="off"
-            value={website}
-            onChange={(e) => setWebsite(e.target.value)}
-          />
+          <input type="text" tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} />
         </label>
       </div>
 
-      <div className="grid gap-5 sm:grid-cols-2">
-        <label className="block">
-          <span className={label}>{d.campos.nombre} *</span>
-          <input required className={entrada} value={nombre} onChange={(e) => setNombre(e.target.value)} autoComplete="name" />
-        </label>
-        <label className="block">
-          <span className={label}>{d.campos.email}</span>
-          <input
-            type="email"
-            className={entrada}
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            autoComplete="email"
-          />
-        </label>
-        <label className="block">
-          <span className={label}>{d.campos.whatsapp} *</span>
-          <input required className={entrada} value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} autoComplete="tel" />
-        </label>
-        <label className="block">
-          <span className={label}>{d.campos.ciudad}</span>
-          <input className={entrada} value={ciudad} onChange={(e) => setCiudad(e.target.value)} autoComplete="address-level2" />
-        </label>
-        <label className="block">
-          <span className={label}>{d.campos.pais}</span>
-          <input className={entrada} value={pais} onChange={(e) => setPais(e.target.value)} autoComplete="country-name" />
-        </label>
+      <div className="flex items-center gap-3">
+        <span className="flex gap-1.5" aria-hidden>
+          {Array.from({ length: PASOS }, (_, i) => (
+            <span key={i} className={`h-0.5 w-8 transition-colors duration-500 ${i < etapa ? "bg-tinta" : "bg-tinta/25"}`} />
+          ))}
+        </span>
+        <span className="etiqueta text-tinta/80">{fmt(d.pasoDe, { n: etapa, total: PASOS })}</span>
       </div>
 
-      <fieldset className="grid gap-5 sm:grid-cols-2">
-        {/* Sin "otro" el select va a todo el ancho; con "otro" comparte fila con
-            su casilla de texto. */}
-        <label className={tipoProyecto === "otro" ? "block" : "block sm:col-span-2"}>
-          <span className={label}>{d.campos.tipoProyecto} *</span>
-          <select className={entrada} value={tipoProyecto} onChange={(e) => setTipoProyecto(e.target.value)}>
-            <option value="">{d.campos.elegir}</option>
+      <h2 ref={titulo} tabIndex={-1} className="mt-5 text-2xl tracking-tight outline-none md:text-[1.75rem]">
+        {etapa === 1 ? d.paso1 : etapa === 2 ? d.paso2 : d.paso3}
+      </h2>
+
+      <div key={etapa} className="paso-entra mt-6">
+        {etapa === 1 && (
+          <div className="grid grid-cols-2 gap-2.5">
             {TIPOS_ENCARGO.map((k) => (
-              <option key={k} value={k}>
+              <button
+                key={k}
+                type="button"
+                aria-pressed={tipoProyecto === k}
+                onClick={() => {
+                  setTipoProyecto(k);
+                  ir(2);
+                }}
+                className={`border px-4 py-4 text-left text-lg tracking-tight transition-colors hover:bg-tinta hover:text-papel md:py-5 ${
+                  tipoProyecto === k ? "border-tinta bg-tinta/15" : "border-tinta/30 bg-papel/35"
+                }`}
+              >
                 {d.opciones.tipos[k]}
-              </option>
+              </button>
             ))}
-          </select>
-        </label>
-        {tipoProyecto === "otro" && (
-          <label className="block">
-            <span className={label}>{d.campos.tipoOtro}</span>
-            <input className={entrada} value={tipoOtro} onChange={(e) => setTipoOtro(e.target.value)} />
-          </label>
+          </div>
         )}
-      </fieldset>
 
-      <label className="block">
-        <span className={label}>{d.campos.descripcion} *</span>
-        <textarea
-          rows={8}
-          className={`${entrada} resize-y leading-relaxed`}
-          value={descripcion}
-          onChange={(e) => setDescripcion(e.target.value)}
-        />
-        <span className="mt-2 block max-w-prose text-sm text-tinta-suave">{d.campos.descripcionAyuda}</span>
-      </label>
-
-      <fieldset className="grid gap-5 sm:grid-cols-2">
-        <label className={destino === "otro" ? "block" : "block sm:col-span-2"}>
-          <span className={label}>{d.campos.destino} *</span>
-          <select className={entrada} value={destino} onChange={(e) => setDestino(e.target.value)}>
-            <option value="">{d.campos.elegir}</option>
-            {DESTINOS_ENCARGO.map((k) => (
-              <option key={k} value={k}>
-                {d.opciones.destinos[k]}
-              </option>
-            ))}
-          </select>
-        </label>
-        {destino === "otro" && (
-          <label className="block">
-            <span className={label}>{d.campos.destinoOtro}</span>
-            <input className={entrada} value={destinoOtro} onChange={(e) => setDestinoOtro(e.target.value)} />
-          </label>
+        {etapa === 2 && (
+          <div className="grid gap-6">
+            <textarea
+              rows={4}
+              maxLength={8000}
+              aria-label={d.paso2}
+              placeholder={d.paso2Ejemplo}
+              className={`${entrada} resize-y leading-relaxed`}
+              value={descripcion}
+              onChange={(e) => setDescripcion(e.target.value)}
+            />
+            <fieldset>
+              <legend className={label}>{d.destinoOpcional}</legend>
+              <div className="flex flex-wrap gap-2">
+                {DESTINOS_ENCARGO.map((k) => (
+                  <button
+                    key={k}
+                    type="button"
+                    aria-pressed={destino === k}
+                    onClick={() => setDestino(destino === k ? "" : k)}
+                    className={`rounded-full border px-3.5 py-2 text-sm transition-colors ${
+                      destino === k ? "border-tinta bg-tinta text-papel" : "border-tinta/30 hover:border-tinta"
+                    }`}
+                  >
+                    {d.opciones.destinos[k]}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+            <div>
+              <label className="inline-flex cursor-pointer items-center gap-2 text-sm underline-offset-4 focus-within:underline hover:underline">
+                <input
+                  type="file"
+                  accept="image/*"
+                  multiple
+                  className="sr-only"
+                  onChange={(e) => {
+                    sumarArchivos(e.target.files);
+                    e.target.value = "";
+                  }}
+                />
+                + {d.campos.sumar}
+              </label>
+              {archivos.length > 0 && (
+                <ul className="mt-3 flex flex-col gap-1.5">
+                  {archivos.map((f, i) => (
+                    <li key={`${f.name}-${i}`} className="flex items-center gap-3 text-sm text-tinta/80">
+                      <span className="truncate">{f.name}</span>
+                      <button type="button" onClick={() => quitarArchivo(i)} className="etiqueta ml-auto shrink-0 hover:text-tinta">
+                        {d.campos.quitar}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </div>
         )}
-      </fieldset>
 
-      <label className="block">
-        <span className={label}>{d.campos.referencias}</span>
-        <textarea
-          rows={3}
-          className={`${entrada} resize-y leading-relaxed`}
-          value={referencias}
-          onChange={(e) => setReferencias(e.target.value)}
-        />
-      </label>
-
-      <div>
-        <label className="inline-flex cursor-pointer items-center border border-linea px-4 py-2.5 text-sm transition-colors hover:border-tinta-media">
-          <input
-            type="file"
-            accept="image/*"
-            multiple
-            className="sr-only"
-            onChange={(e) => {
-              sumarArchivos(e.target.files);
-              e.target.value = "";
-            }}
-          />
-          {d.campos.sumar}
-        </label>
-        <p className="mt-2 text-sm text-tinta-suave">{d.campos.adjuntosAyuda}</p>
-
-        {archivos.length > 0 && (
-          <ul className="mt-3 flex flex-col gap-1.5">
-            {archivos.map((f, i) => (
-              <li key={`${f.name}-${i}`} className="flex items-center gap-3 text-sm text-tinta-media">
-                <span className="truncate">{f.name}</span>
-                <button
-                  type="button"
-                  onClick={() => quitarArchivo(i)}
-                  className="etiqueta ml-auto shrink-0 text-tinta-suave hover:text-tinta"
-                >
-                  {d.campos.quitar}
-                </button>
-              </li>
-            ))}
-          </ul>
+        {etapa === 3 && (
+          <div className="grid gap-5">
+            <label className="block">
+              <span className={label}>{d.campos.nombre}</span>
+              <input required maxLength={120} className={entrada} value={nombre} onChange={(e) => setNombre(e.target.value)} autoComplete="name" />
+            </label>
+            <label className="block">
+              <span className={label}>{d.campos.whatsapp}</span>
+              <input required type="tel" maxLength={40} className={entrada} value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} autoComplete="tel" />
+            </label>
+          </div>
         )}
       </div>
 
       {error && (
-        <p role="alert" className="border-y border-linea bg-papel-alt px-3 py-2 text-sm">
+        <p role="alert" className="mt-5 border-l-2 border-amber-200 pl-3 text-sm text-amber-200">
           {error}
         </p>
       )}
 
-      <div className="flex items-center gap-4">
-        <button
-          type="submit"
-          disabled={estado === "enviando"}
-          className="etiqueta border border-tinta px-6 py-3 transition-colors hover:bg-tinta hover:text-papel disabled:cursor-not-allowed disabled:opacity-40"
-        >
-          {estado === "enviando" ? d.enviando : d.enviar}
-        </button>
-        {paso && <span className="text-sm text-tinta-suave">{paso}</span>}
-      </div>
+      {etapa > 1 && (
+        <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+          <button type="submit" disabled={enviando} className="etiqueta bg-tinta px-7 py-4 text-papel transition-opacity hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-50">
+            {etapa === 2 ? d.seguir : enviando ? d.enviando : d.enviar}
+          </button>
+          <button type="button" disabled={enviando} onClick={() => ir(etapa - 1)} className="etiqueta py-3 underline-offset-8 hover:underline">
+            {d.atras}
+          </button>
+          {paso && <span className="text-sm text-tinta/80">{paso}</span>}
+        </div>
+      )}
+
+      {directo && etapa === 1 && (
+        <a href={directo} target="_blank" rel="noopener noreferrer" className="etiqueta mt-8 inline-block underline-offset-8 hover:underline">
+          {d.directo}
+        </a>
+      )}
     </form>
   );
 }

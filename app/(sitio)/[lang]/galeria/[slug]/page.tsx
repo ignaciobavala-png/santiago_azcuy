@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { obra, obras } from "@/lib/consultas";
+import { obra, obras, recorrido } from "@/lib/consultas";
 import { srcSet, url } from "@/lib/media";
 import { IDIOMAS, fmt, ruta, type Lang } from "@/lib/i18n";
 import { dic } from "@/lib/textos";
@@ -9,6 +9,8 @@ import { whatsappLink } from "@/lib/whatsapp";
 import { numeroWhatsApp } from "@/lib/whatsapp-sitio";
 import { ficha } from "@/lib/tipos";
 import { ObraCard } from "@/components/ObraCard";
+import { PasoObras } from "@/components/PasoObras";
+import { VisorObra } from "@/components/VisorObra";
 import { BotonCarrito } from "@/components/market/Carrito";
 
 export const revalidate = 3600;
@@ -66,11 +68,28 @@ export default async function PaginaObra({
     .filter((r) => r.id !== o.id)
     .slice(0, 4);
 
+  const grupo = o.ofrecer_encargo ? "encargos" : o.categoria;
+  const fila = await recorrido(o);
+  const i = fila.findIndex((r) => r.id === o.id);
+  const vecina = (n: number) => {
+    if (i < 0 || fila.length < 2) return null;
+    const v = fila[(i + n + fila.length) % fila.length];
+    return { href: ruta(lang, `/galeria/${v.slug}`), titulo: v.titulo };
+  };
+
   return (
     <>
       <article className="relative -mt-px overflow-clip bg-noche text-luz">
-        <div className="mx-auto grid max-w-[1600px] items-center gap-14 px-5 py-14 md:px-10 md:py-20 lg:min-h-[calc(100svh-var(--alto-barra))] lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-20 xl:grid-cols-[minmax(0,1fr)_25rem] xl:gap-28">
-          <figure className="obra-flotante relative mx-auto w-fit">
+        <PasoObras
+          volver={{ href: ruta(lang, `/galeria?categoria=${grupo}`), titulo: d.obras.categorias[grupo] }}
+          anterior={vecina(-1)}
+          siguiente={vecina(1)}
+          cuenta={fmt(d.obras.mostrando, { n: i + 1, total: fila.length })}
+          textos={{ anterior: d.obras.salaAnterior, siguiente: d.obras.salaSiguiente }}
+        />
+        <div className="mx-auto grid max-w-[1600px] items-center gap-14 px-5 pt-10 pb-14 md:px-10 md:pb-16 lg:min-h-[calc(100svh-var(--alto-barra)-4.5rem)] lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-20 xl:grid-cols-[minmax(0,1fr)_25rem] xl:gap-28">
+          <VisorObra key={o.id} obra={o} lang={lang} d={d.obras}>
+          <span className="obra-flotante relative mx-auto block w-fit">
             {/* La luz de atras es la propia obra desenfocada: sobre negro una
                 sombra sola no se ve, y asi cada cuadro ilumina su pared. */}
             <img src={url(o.imagen, "sm")} alt="" aria-hidden className="obra-halo" />
@@ -82,9 +101,10 @@ export default async function PaginaObra({
               width={o.imagen_w}
               height={o.imagen_h}
               fetchPriority="high"
-              className="obra-lienzo relative h-auto max-h-[76svh] w-auto max-w-full"
+              className="obra-lienzo relative h-auto max-h-[62svh] w-auto max-w-full"
             />
-          </figure>
+          </span>
+          </VisorObra>
 
           {/* Cedula de museo: clara, para que los datos se lean contra el negro.
               Sin estado a la vista: el sitio es un muestrario y la disponibilidad

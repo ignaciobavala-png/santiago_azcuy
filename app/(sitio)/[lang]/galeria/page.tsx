@@ -54,11 +54,11 @@ export default async function Galeria({
 
     return (
       <main className="mx-auto max-w-[1600px] px-5 md:px-10">
-        <header className="pt-14 pb-10 md:pt-20">
-          <h1 className="display">{d.obras.titulo}</h1>
+        <header className="pt-8 pb-7">
+          <h1 className="display-col">{d.obras.titulo}</h1>
         </header>
 
-        <section className="grid grid-cols-1 gap-x-6 gap-y-14 pb-16 sm:grid-cols-2 lg:grid-cols-3">
+        <section className={`grid grid-cols-1 gap-x-6 gap-y-12 pb-12 sm:grid-cols-2 ${c.encargos > 0 ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}>
           {conObras.map((cat, i) => (
             <CategoriaCard
               key={cat}

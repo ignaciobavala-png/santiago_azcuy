@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useFlechas } from "@/lib/flechas";
 import { srcSet, url } from "@/lib/media";
 import { ruta, type Lang } from "@/lib/i18n";
 import { ficha, type Obra } from "@/lib/tipos";
@@ -54,6 +55,8 @@ export function CarruselObras({ obras, lang, children }: { obras: Obra[]; lang: 
       el.removeEventListener("scroll", alScrollear);
     };
   }, []);
+
+  useFlechas((dir) => irA(activo + dir));
 
   // Solo avanza mientras se lo esta viendo.
   useEffect(() => {
