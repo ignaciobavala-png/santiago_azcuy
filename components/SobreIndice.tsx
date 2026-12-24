@@ -45,7 +45,7 @@ export async function SobreCapitulos({ lang, d }: { lang: Lang; d: Diccionario }
 
   const capitulos: Capitulo[] = [];
   if (obra) capitulos.push({ href: "/galeria", nombre: d.nav.obras, dato: fmt(c.total === 1 ? d.obras.cuentaUna : d.obras.cuentaVarias, { n: c.total }), src: url(obra.imagen, "md"), set: srcSet(obra.imagen) });
-  if (tapa) capitulos.push({ href: "/musica", nombre: d.nav.musica, dato: `${d.musica.albumes} · ${d.musica.clips}`, src: tapa.miniatura });
+  if (tapa) capitulos.push({ href: "/musica", nombre: d.nav.musica, dato: `${d.musica.albumes} · ${d.musica.clips}`, src: `https://i.ytimg.com/vi/${tapa.recurso}/${tapa.miniatura}.jpg` });
   capitulos.push({ href: "/libro", nombre: d.libro.subtitulo, dato: d.libro.etiqueta, src: url("libro/portada", "md"), set: srcSet("libro/portada"), alto: true });
   if (arq[0]) capitulos.push({ href: "/arquitectura", nombre: d.nav.arquitectura, dato: arq.map((p) => p.titulo).join(" · "), src: url(`proyectos/${arq[0].slug}/01`, "md"), set: srcSet(`proyectos/${arq[0].slug}/01`) });
 

@@ -18,7 +18,16 @@ export type Pista = {
 /** Perfil de artista en Spotify: fijo, no es un item de lista. */
 export const SPOTIFY_ARTISTA = "7d5QFkKBQY60oiwgEPVScy";
 export const CANAL_YOUTUBE = "https://www.youtube.com/@Santiazcuy/videos";
-export const AUDIOLIBRO = { id: "19RGiUN_2fY", duracion: "7:37:03" };
+export const AUDIOLIBRO = {
+  id: "19RGiUN_2fY",
+  segundos: 27422,
+  /** Segundo en que arranca cada capitulo (0 es el prologo), segun la descripcion del video. */
+  inicios: [
+    25, 138, 1024, 1995, 3041, 4016, 4851, 6022, 7585,
+    8705, 9716, 10730, 12031, 13173, 14644, 16083, 17217, 18470,
+    19461, 20974, 21737, 22550, 23277, 24126, 25173, 27103,
+  ],
+};
 
 export async function musica(): Promise<Record<TipoMusica, Pista[]>> {
   const { data, error } = await supabase

@@ -38,32 +38,32 @@ export function PuertaLibro({ lang, d }: { lang: Lang; d: Diccionario["libro"] }
   }
 
   return (
-    <form onSubmit={enviar} className="max-w-md">
-      <label htmlFor="email" className="etiqueta text-tinta-suave">
-        {d.puertaLabel}
+    <form onSubmit={enviar}>
+      <label htmlFor="email" className="block">
+        <span className="block text-2xl tracking-tight">{d.puertaLabel}</span>
+        <span className="mt-1.5 block leading-relaxed">{d.puertaTexto}</span>
       </label>
-      <div className="mt-3 flex border-b border-tinta">
+      <div className="mt-4 flex border border-current">
         <input
           id="email"
           type="email"
           required
+          autoComplete="email"
           value={email}
           onChange={(e) => { setEmail(e.target.value); setEstado("listo"); }}
-          placeholder="tu@mail.com"
-          className="w-full bg-transparent py-2.5 outline-none placeholder:text-tinta-suave"
+          placeholder={d.puertaEjemplo}
+          className="w-full min-w-0 bg-white/45 px-4 py-3 text-base outline-none placeholder:text-current/65 focus:bg-white/80"
         />
         <button
           type="submit"
           disabled={estado === "enviando"}
-          className="etiqueta shrink-0 px-4 hover:opacity-55 disabled:opacity-40"
+          className="shrink-0 bg-[#2a2119] px-6 font-medium text-luz transition-opacity hover:opacity-85 disabled:opacity-50"
         >
           {estado === "enviando" ? "…" : d.puertaBoton}
         </button>
       </div>
-      {estado === "error" && <p className="mt-2 text-sm text-tinta-media">{mensaje}</p>}
-      <p className="mt-3 text-[0.8125rem] leading-relaxed text-tinta-media">
-        {d.puertaNota}
-      </p>
+      {estado === "error" && <p role="alert" className="mt-2 text-sm font-medium">{mensaje}</p>}
+      <p className="mt-3 text-sm leading-relaxed opacity-80">{d.puertaNota}</p>
     </form>
   );
 }
