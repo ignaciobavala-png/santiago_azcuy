@@ -7,7 +7,7 @@ import { fmt, ruta, type Diccionario, type Lang } from "@/lib/i18n";
 
 /** Apertura de "Sobre": la frase y tres obras flotando a distinta altura. */
 export async function SobreApertura({ d }: { d: Diccionario }) {
-  const [elegidas, recientes] = await Promise.all([obras({ enCarrusel: true, limite: 3 }), obras({ ofrecidas: false, limite: 3 })]);
+  const [elegidas, recientes] = await Promise.all([obras({ enCarrusel: true, limite: 3 }), obras({ encargo: false, limite: 3 })]);
   const tres = elegidas.length === 3 ? elegidas : recientes;
 
   return (
@@ -38,7 +38,7 @@ type Capitulo = { href: string; nombre: string; dato: string; src: string; set?:
 
 /** Un capitulo por disciplina, cada uno con su imagen y los colores de esa imagen. */
 export async function SobreCapitulos({ lang, d }: { lang: Lang; d: Diccionario }) {
-  const [c, arq, m, lista] = await Promise.all([conteos(), proyectos(), musica(), obras({ ofrecidas: false, limite: 8 })]);
+  const [c, arq, m, lista] = await Promise.all([conteos(), proyectos(), musica(), obras({ encargo: false, limite: 8 })]);
   // Una obra que no este ya en la apertura.
   const obra = lista[5] ?? lista[0];
   const tapa = m.album[0] ?? m.clip[0];

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { srcSet, url } from "@/lib/media";
 import { ruta, type Lang } from "@/lib/i18n";
-import { ficha, type Obra } from "@/lib/tipos";
+import { ficha, precioVisible, type Obra } from "@/lib/tipos";
 
 /**
  * `sizes` cambia por contexto, asi que el navegador nunca baja el -lg de 270 KB
@@ -19,6 +19,7 @@ export function ObraCard({
   sizes?: string;
   prioridad?: boolean;
 }) {
+  const precio = precioVisible(obra, lang);
   return (
     <Link href={ruta(lang, `/galeria/${obra.slug}`)} className="group block">
       <figure
@@ -53,7 +54,7 @@ export function ObraCard({
         <span className="etiqueta shrink-0 text-tinta-suave">{obra.anio ?? ""}</span>
       </figcaption>
       <p className="mt-0.5 text-[0.8125rem] text-tinta-media">{ficha(obra)}</p>
-      {obra.para_venta && obra.estado === "disponible" && obra.precio != null && <p className="mt-2 etiqueta text-tinta">{new Intl.NumberFormat(lang === "es" ? "es-AR" : "en-US", { style: "currency", currency: obra.moneda, maximumFractionDigits: 0 }).format(Number(obra.precio))} {obra.moneda}</p>}
+      {precio && <p className="mt-1.5 text-[0.875rem] text-tinta">{precio}</p>}
     </Link>
   );
 }

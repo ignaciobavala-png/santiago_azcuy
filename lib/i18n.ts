@@ -49,7 +49,6 @@ const es = {
     cuentaUna: "{n} obra",
     cuentaVarias: "{n} obras",
     todo: "Todo",
-    porEncargo: "Por encargo",
     categoria: "Categoría",
     tecnica: "Técnica",
     medidas: "Medidas",
@@ -61,6 +60,7 @@ const es = {
     vendido: "Vendido",
     noDisponible: "No disponible",
     consultar: "Consultar por esta obra",
+    comprar: "Comprar por WhatsApp",
     mas: "Más {categoria}",
     sala: "Sala de obras",
     salaAyuda: "Obras a escala entre sí",
@@ -77,7 +77,7 @@ const es = {
     visorAyuda: "Tocá la obra o usá la rueda para acercarte. Arrastrá para moverte.",
     visorAlejar: "Alejarse",
     visorCerrar: "Cerrar",
-    categorias: { figurativo: "Figurativo", abstracto: "Abstracto", dibujo: "Dibujo", encargos: "Encargos" },
+    categorias: { figurativo: "Figurativo", abstracto: "Abstracto", dibujo: "Dibujo", encargos: "Por encargo" },
   },
   encargos: {
     titulo: "Proyectos por Encargo",
@@ -193,7 +193,7 @@ const es = {
       expo: "Hola Santiago, te escribo por una exposición o nota de prensa. ",
       musica: "Hola Santiago, te escribo por tu música. ",
     },
-    mensajeObra: "Hola Santiago, me interesa la obra “{titulo}”.", mensajeEncargoDirecto: "Hola Santiago, quiero encargarte una obra.", mensajeEncargo: "Hola Santiago, soy {nombre}. Acabo de enviar una solicitud de encargo desde tu web ({tipo})." },
+    mensajeObra: "Hola Santiago, me interesa la obra “{titulo}”.", mensajeCompra: "Hola Santiago, quiero comprar la obra “{titulo}” ({precio}).", mensajeEncargoDirecto: "Hola Santiago, quiero encargarte una obra.", mensajeEncargo: "Hola Santiago, soy {nombre}. Acabo de enviar una solicitud de encargo desde tu web ({tipo})." },
   meta: {
     descripcion:
       "Obra de Santiago Azcuy: pintura, dibujo, música, arquitectura y El Aprendiz.",
@@ -232,7 +232,6 @@ const en: typeof es = {
     cuentaUna: "{n} work",
     cuentaVarias: "{n} works",
     todo: "All",
-    porEncargo: "Commissioned",
     categoria: "Category",
     tecnica: "Technique",
     medidas: "Size",
@@ -244,6 +243,7 @@ const en: typeof es = {
     vendido: "Sold",
     noDisponible: "Not available",
     consultar: "Ask about this work",
+    comprar: "Buy on WhatsApp",
     sala: "Exhibition room",
     salaAyuda: "Works shown to scale",
     salaAnterior: "Previous work",
@@ -260,7 +260,7 @@ const en: typeof es = {
     visorAlejar: "Step back",
     visorCerrar: "Close",
     mas: "More {categoria}",
-    categorias: { figurativo: "Figurative", abstracto: "Abstract", dibujo: "Drawing", encargos: "Commissions" },
+    categorias: { figurativo: "Figurative", abstracto: "Abstract", dibujo: "Drawing", encargos: "Commissioned" },
   },
   encargos: {
     titulo: "Commissions",
@@ -375,7 +375,7 @@ const en: typeof es = {
       expo: "Hi Santiago, I'm writing about an exhibition or press feature. ",
       musica: "Hi Santiago, I'm writing about your music. ",
     },
-    mensajeObra: "Hi Santiago, I'm interested in the work “{titulo}”.", mensajeEncargoDirecto: "Hi Santiago, I'd like to commission a work.", mensajeEncargo: "Hi Santiago, I'm {nombre}. I just sent a commission request from your website ({tipo})." },
+    mensajeObra: "Hi Santiago, I'm interested in the work “{titulo}”.", mensajeCompra: "Hi Santiago, I'd like to buy the work “{titulo}” ({precio}).", mensajeEncargoDirecto: "Hi Santiago, I'd like to commission a work.", mensajeEncargo: "Hi Santiago, I'm {nombre}. I just sent a commission request from your website ({tipo})." },
   meta: {
     descripcion:
       "The work of Santiago Azcuy: painting, drawing, music, architecture and The Apprentice.",

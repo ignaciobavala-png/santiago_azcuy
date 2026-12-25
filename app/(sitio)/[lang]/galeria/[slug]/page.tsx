@@ -1,17 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { obra, obras, recorrido } from "@/lib/consultas";
+import { esDeEncargo, obra, obras, recorrido } from "@/lib/consultas";
 import { srcSet, url } from "@/lib/media";
 import { IDIOMAS, fmt, ruta, type Lang } from "@/lib/i18n";
 import { dic } from "@/lib/textos";
 import { whatsappLink } from "@/lib/whatsapp";
 import { numeroWhatsApp } from "@/lib/whatsapp-sitio";
-import { ficha } from "@/lib/tipos";
+import { ficha, precioVisible } from "@/lib/tipos";
 import { ObraCard } from "@/components/ObraCard";
 import { PasoObras } from "@/components/PasoObras";
 import { VisorObra } from "@/components/VisorObra";
-import { BotonCarrito } from "@/components/market/Carrito";
 
 export const revalidate = 3600;
 
@@ -49,26 +48,30 @@ export default async function PaginaObra({
   const o = await obra(slug);
   if (!o) notFound();
 
-  // Consultar abre WhatsApp con la obra ya nombrada; sin numero cargado, Contacto.
+  const precio = precioVisible(o, lang);
+
+  // La compra se cierra por WhatsApp: el mensaje ya nombra la obra y, si esta en
+  // venta, el precio que vio la persona. Sin numero cargado, va a Contacto.
   const sitio = process.env.NEXT_PUBLIC_SITE_URL;
   const consulta = whatsappLink(
     await numeroWhatsApp(),
-    [fmt(d.contacto.mensajeObra, { titulo: o.titulo }), sitio ? new URL(ruta(lang, `/galeria/${o.slug}`), sitio).href : ""].filter(Boolean).join("\n"),
+    [precio ? fmt(d.contacto.mensajeCompra, { titulo: o.titulo, precio }) : fmt(d.contacto.mensajeObra, { titulo: o.titulo }), sitio ? new URL(ruta(lang, `/galeria/${o.slug}`), sitio).href : ""].filter(Boolean).join("\n"),
   );
 
-  // Las relacionadas salen del mismo grupo que la obra: si esta ofrecida por
-  // encargo, de Encargos; si no, de su categoria sin las ofrecidas.
+  // Las relacionadas salen del mismo grupo que la obra: encargos con encargos,
+  // obra personal con obra personal de su categoria.
+  const deEncargo = esDeEncargo(o);
   const relacionadas = (
     await obras(
-      o.ofrecer_encargo
-        ? { ofrecidas: true, limite: 5 }
-        : { categoria: o.categoria, ofrecidas: false, limite: 5 },
+      deEncargo
+        ? { encargo: true, limite: 5 }
+        : { categoria: o.categoria, encargo: false, limite: 5 },
     )
   )
     .filter((r) => r.id !== o.id)
     .slice(0, 4);
 
-  const grupo = o.ofrecer_encargo ? "encargos" : o.categoria;
+  const grupo = deEncargo ? "encargos" : o.categoria;
   const fila = await recorrido(o);
   const i = fila.findIndex((r) => r.id === o.id);
   const vecina = (n: number) => {
@@ -125,18 +128,14 @@ export default async function PaginaObra({
               {o.es_encargo && <Dato termino={d.obras.origen} valor={d.obras.encargo} />}
             </dl>
 
-            {o.para_venta && o.estado === "disponible" && o.precio != null ? (
-              <div className="mt-8 grid gap-5">
-                <p className="text-2xl font-medium tracking-tight">{new Intl.NumberFormat(lang === "es" ? "es-AR" : "en-US", { style: "currency", currency: o.moneda, maximumFractionDigits: 0 }).format(Number(o.precio))} <span className="etiqueta text-noche/65">{o.moneda}</span></p>
-                <BotonCarrito obra={o} />
-              </div>
-            ) : <Link
+            {precio && <p className="mt-8 text-2xl font-medium tracking-tight">{precio}</p>}
+            <Link
               href={consulta ?? ruta(lang, "/contacto")}
               {...(consulta ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-              className="etiqueta mt-8 block bg-noche px-6 py-4 text-center text-luz transition-opacity hover:opacity-80"
+              className="etiqueta mt-6 block bg-noche px-6 py-4 text-center text-luz transition-opacity hover:opacity-80"
             >
-              {d.obras.consultar}
-            </Link>}
+              {precio ? d.obras.comprar : d.obras.consultar}
+            </Link>
           </div>
         </div>
       </article>
@@ -144,7 +143,7 @@ export default async function PaginaObra({
       {relacionadas.length > 0 && (
         <section className="mx-auto max-w-[1600px] px-5 py-20 md:px-10">
           <h2 className="etiqueta mb-8 text-tinta-suave">
-            {fmt(d.obras.mas, { categoria: d.obras.categorias[o.ofrecer_encargo ? "encargos" : o.categoria].toLowerCase() })}
+            {fmt(d.obras.mas, { categoria: d.obras.categorias[grupo].toLowerCase() })}
           </h2>
           <div className="grid grid-cols-2 gap-x-6 gap-y-12 lg:grid-cols-4">
             {relacionadas.map((r) => (

@@ -23,7 +23,7 @@ export async function generateMetadata({
  */
 export default async function Pagina({ params }: { params: Promise<{ lang: Lang }> }) {
   const { lang } = await params;
-  const [d, numero, lista] = await Promise.all([dic(lang), numeroWhatsApp(), obras({ ofrecidas: false, limite: 3 })]);
+  const [d, numero, lista] = await Promise.all([dic(lang), numeroWhatsApp(), obras({ encargo: false, limite: 3 })]);
   const { motivos: m, mensajes } = d.contacto;
   const fondo = lista[2] ?? lista[0];
 

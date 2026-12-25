@@ -72,3 +72,9 @@ export function ficha(o: Obra): string {
 }
 
 const fmt = (n: number) => String(n).replace(/\.00$/, "").replace(".", ",");
+
+/** "USD 1.600" si la obra se ofrece en venta y sigue disponible; si no, null. */
+export function precioVisible(o: Pick<Obra, "para_venta" | "estado" | "precio" | "moneda">, lang: "es" | "en"): string | null {
+  if (!o.para_venta || o.estado !== "disponible" || o.precio == null) return null;
+  return `${o.moneda} ${new Intl.NumberFormat(lang === "es" ? "es-AR" : "en-US", { maximumFractionDigits: 0 }).format(Number(o.precio))}`;
+}
