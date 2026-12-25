@@ -6,7 +6,7 @@ import { useFlechas } from "@/lib/flechas";
 import { srcSet, url } from "@/lib/media";
 import { ruta, type Diccionario, type Lang } from "@/lib/i18n";
 import { enCm } from "@/lib/sala";
-import { ficha, type Obra } from "@/lib/tipos";
+import { ficha, precioVisible, type Obra } from "@/lib/tipos";
 
 /**
  * Una pared de galeria que se recorre de costado, con las obras a escala entre
@@ -97,6 +97,7 @@ export function SalaObras({ obras, lang, d, children }: { obras: Obra[]; lang: L
             <span className="sala-cedula">
               <span className="block text-[0.8125rem] font-medium group-hover:underline">{o.titulo}</span>
               <span className="mt-0.5 block text-noche/70">{ficha(o)}</span>
+              {precioVisible(o, lang) && <span className="mt-1 block font-medium">{precioVisible(o, lang)}</span>}
             </span>
           </Link>
         ))}
