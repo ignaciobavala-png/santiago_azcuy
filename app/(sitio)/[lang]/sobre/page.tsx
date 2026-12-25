@@ -6,13 +6,12 @@ import { texto } from "@/lib/consultas";
 import { sobreGaleria } from "@/lib/sobre";
 import { srcSet, url } from "@/lib/media";
 import { embedUrl } from "@/lib/embed";
+import { metaPagina } from "@/lib/seo";
 
 export const revalidate = 3600;
 
-export async function generateMetadata({
-  params,
-}: { params: Promise<{ lang: Lang }> }): Promise<Metadata> {
-  return { title: (await dic((await params).lang)).sobre.titulo };
+export async function generateMetadata({ params }: { params: Promise<{ lang: Lang }> }): Promise<Metadata> {
+  return metaPagina((await params).lang, "sobre", "/sobre");
 }
 
 export default async function Pagina({ params }: { params: Promise<{ lang: Lang }> }) {

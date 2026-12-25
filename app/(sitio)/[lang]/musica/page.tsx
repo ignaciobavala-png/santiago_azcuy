@@ -3,13 +3,12 @@ import { YouTube } from "@/components/YouTube";
 import { musica, CANAL_YOUTUBE, SPOTIFY_ARTISTA, type Pista } from "@/lib/musica";
 import { fmt, type Diccionario, type Lang } from "@/lib/i18n";
 import { dic } from "@/lib/textos";
+import { metaPagina } from "@/lib/seo";
 
 export const revalidate = 3600;
 
-export async function generateMetadata({
-  params,
-}: { params: Promise<{ lang: Lang }> }): Promise<Metadata> {
-  return { title: (await dic((await params).lang)).musica.titulo };
+export async function generateMetadata({ params }: { params: Promise<{ lang: Lang }> }): Promise<Metadata> {
+  return metaPagina((await params).lang, "musica", "/musica");
 }
 
 /**

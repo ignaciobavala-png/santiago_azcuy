@@ -7,10 +7,12 @@ import { IDIOMAS, fmt, ruta, type Lang } from "@/lib/i18n";
 import { dic } from "@/lib/textos";
 import { whatsappLink } from "@/lib/whatsapp";
 import { numeroWhatsApp } from "@/lib/whatsapp-sitio";
-import { ficha, precioVisible } from "@/lib/tipos";
+import { precioVisible } from "@/lib/tipos";
 import { ObraCard } from "@/components/ObraCard";
 import { PasoObras } from "@/components/PasoObras";
 import { VisorObra } from "@/components/VisorObra";
+import { jsonObra, metaObra } from "@/lib/seo";
+import { JsonLd } from "@/components/JsonLd";
 
 export const revalidate = 3600;
 
@@ -19,18 +21,10 @@ export async function generateStaticParams() {
   return IDIOMAS.flatMap((lang) => lista.map((o) => ({ lang, slug: o.slug })));
 }
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ lang: Lang; slug: string }>;
-}): Promise<Metadata> {
-  const o = await obra((await params).slug);
-  if (!o) return {};
-  return {
-    title: o.titulo,
-    description: ficha(o) || undefined,
-    openGraph: { images: [{ url: url(o.imagen, "lg") }] },
-  };
+export async function generateMetadata({ params }: { params: Promise<{ lang: Lang; slug: string }> }): Promise<Metadata> {
+  const { lang, slug } = await params;
+  const o = await obra(slug);
+  return o ? metaObra(o, lang) : {};
 }
 
 /**
@@ -81,7 +75,8 @@ export default async function PaginaObra({
   };
 
   return (
-    <>
+    <main>
+      <JsonLd datos={jsonObra(o, lang, { path: `/galeria?categoria=${grupo}`, titulo: d.obras.categorias[grupo] }, d.obras.titulo)} />
       <article className="relative -mt-px overflow-clip bg-noche text-luz">
         <PasoObras
           volver={{ href: ruta(lang, `/galeria?categoria=${grupo}`), titulo: d.obras.categorias[grupo] }}
@@ -152,7 +147,7 @@ export default async function PaginaObra({
           </div>
         </section>
       )}
-    </>
+    </main>
   );
 }
 

@@ -21,6 +21,7 @@ const TEMA = `try{var t=localStorage.getItem('tema')||(matchMedia('(prefers-colo
 
 const SECCIONES = [
   { href: "/admin", etiqueta: "Tablero" },
+  { href: "/admin/metricas", etiqueta: "Métricas" },
   { href: "/admin/obras", etiqueta: "Galería" },
   { href: "/admin/series", etiqueta: "Series" },
   { href: "/admin/textos", etiqueta: "Textos" },

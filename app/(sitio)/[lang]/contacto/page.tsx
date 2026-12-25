@@ -7,13 +7,12 @@ import { CANAL_YOUTUBE, SPOTIFY_ARTISTA } from "@/lib/musica";
 import { dic } from "@/lib/textos";
 import { whatsappLink } from "@/lib/whatsapp";
 import { numeroWhatsApp } from "@/lib/whatsapp-sitio";
+import { metaPagina } from "@/lib/seo";
 
 export const revalidate = 3600;
 
-export async function generateMetadata({
-  params,
-}: { params: Promise<{ lang: Lang }> }): Promise<Metadata> {
-  return { title: (await dic((await params).lang)).contacto.titulo };
+export async function generateMetadata({ params }: { params: Promise<{ lang: Lang }> }): Promise<Metadata> {
+  return metaPagina((await params).lang, "contacto", "/contacto");
 }
 
 /**

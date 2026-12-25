@@ -11,12 +11,12 @@ import { novela } from "@/lib/fuentes";
 import { AUDIOLIBRO } from "@/lib/musica";
 import { fmt, ruta, type Lang } from "@/lib/i18n";
 import { dic } from "@/lib/textos";
+import { meta } from "@/lib/seo";
 
-export async function generateMetadata({
-  params,
-}: { params: Promise<{ lang: Lang }> }): Promise<Metadata> {
-  const d = await dic((await params).lang);
-  return { title: `${d.libro.titulo}, ${d.libro.subtitulo}`, description: d.libro.sinopsis };
+export async function generateMetadata({ params }: { params: Promise<{ lang: Lang }> }): Promise<Metadata> {
+  const { lang } = await params;
+  const d = await dic(lang);
+  return meta({ lang, path: "/libro", titulo: `${d.libro.titulo}, ${d.libro.subtitulo}: ${lang === "es" ? "novela y audiolibro" : "novel and audiobook"}`, descripcion: d.libro.sinopsis.slice(0, 200) });
 }
 
 /**

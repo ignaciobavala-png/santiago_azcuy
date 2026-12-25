@@ -8,13 +8,20 @@ import { type Lang } from "@/lib/i18n";
 import { obrasDeSala } from "@/lib/sala";
 import { dic } from "@/lib/textos";
 import { CATEGORIAS, type Categoria } from "@/lib/tipos";
+import { metaPagina } from "@/lib/seo";
 
 export const revalidate = 3600;
 
-export async function generateMetadata({
-  params,
-}: { params: Promise<{ lang: Lang }> }): Promise<Metadata> {
-  return { title: (await dic((await params).lang)).obras.titulo };
+export async function generateMetadata({ params, searchParams }: {
+  params: Promise<{ lang: Lang }>;
+  searchParams: Promise<{ categoria?: string; encargo?: string }>;
+}): Promise<Metadata> {
+  const [{ lang }, p] = await Promise.all([params, searchParams]);
+  // Los filtros dentro de Encargos apuntan todos a la misma pagina.
+  const seccion = p.encargo === "1" ? "encargos" : p.categoria;
+  if (seccion === "encargos" || (seccion && VALIDAS.has(seccion)))
+    return metaPagina(lang, seccion as Seccion, `/galeria?categoria=${seccion}`);
+  return metaPagina(lang, "galeria", "/galeria");
 }
 
 const VALIDAS = new Set<string>(CATEGORIAS);

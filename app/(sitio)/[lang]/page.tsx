@@ -1,10 +1,16 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { CarruselObras } from "@/components/CarruselObras";
 import { obras, conteos, texto } from "@/lib/consultas";
 import { fmt, ruta, type Lang } from "@/lib/i18n";
+import { metaPagina } from "@/lib/seo";
 import { dic } from "@/lib/textos";
 
 export const revalidate = 3600;
+
+export async function generateMetadata({ params }: { params: Promise<{ lang: Lang }> }): Promise<Metadata> {
+  return metaPagina((await params).lang, "inicio", "/");
+}
 
 /**
  * La home es una portada, no un indice. Muestra el nombre y una sola obra

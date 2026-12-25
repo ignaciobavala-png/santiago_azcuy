@@ -4,13 +4,12 @@ import { proyectos } from "@/lib/proyectos";
 import { srcSet, url } from "@/lib/media";
 import { ruta, type Lang } from "@/lib/i18n";
 import { dic } from "@/lib/textos";
+import { metaPagina } from "@/lib/seo";
 
 export const revalidate = 3600;
 
-export async function generateMetadata({
-  params,
-}: { params: Promise<{ lang: Lang }> }): Promise<Metadata> {
-  return { title: (await dic((await params).lang)).arq.titulo };
+export async function generateMetadata({ params }: { params: Promise<{ lang: Lang }> }): Promise<Metadata> {
+  return metaPagina((await params).lang, "arquitectura", "/arquitectura");
 }
 
 export default async function Arquitectura({ params }: { params: Promise<{ lang: Lang }> }) {

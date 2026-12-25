@@ -6,16 +6,12 @@ import { type Lang } from "@/lib/i18n";
 import { dic } from "@/lib/textos";
 import { whatsappLink } from "@/lib/whatsapp";
 import { numeroWhatsApp } from "@/lib/whatsapp-sitio";
+import { metaPagina } from "@/lib/seo";
 
 export const revalidate = 3600;
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ lang: Lang }>;
-}): Promise<Metadata> {
-  const d = await dic((await params).lang);
-  return { title: d.encargos.titulo, description: d.encargos.intro };
+export async function generateMetadata({ params }: { params: Promise<{ lang: Lang }> }): Promise<Metadata> {
+  return metaPagina((await params).lang, "pedir", "/encargos");
 }
 
 /**

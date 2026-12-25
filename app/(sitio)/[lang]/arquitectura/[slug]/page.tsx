@@ -4,6 +4,7 @@ import { proyecto, proyectos } from "@/lib/proyectos";
 import { srcSet, url } from "@/lib/media";
 import { IDIOMAS, fmt, type Lang } from "@/lib/i18n";
 import { dic } from "@/lib/textos";
+import { meta } from "@/lib/seo";
 
 export const revalidate = 3600;
 
@@ -12,11 +13,10 @@ export async function generateStaticParams() {
   return IDIOMAS.flatMap((lang) => lista.map((p) => ({ lang, slug: p.slug })));
 }
 
-export async function generateMetadata({
-  params,
-}: { params: Promise<{ lang: Lang; slug: string }> }): Promise<Metadata> {
-  const p = await proyecto((await params).slug);
-  return p ? { title: p.titulo, description: p.descripcion?.slice(0, 160) } : {};
+export async function generateMetadata({ params }: { params: Promise<{ lang: Lang; slug: string }> }): Promise<Metadata> {
+  const { lang, slug } = await params;
+  const p = await proyecto(slug);
+  return p ? meta({ lang, path: `/arquitectura/${slug}`, titulo: p.titulo, descripcion: p.descripcion?.slice(0, 160) || p.titulo }) : {};
 }
 
 export default async function PaginaProyecto({

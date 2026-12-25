@@ -1,7 +1,10 @@
+import type { Metadata } from "next";
 import type { Lang } from "@/lib/i18n";
 import { PaginaCarrito, type OpcionesPago } from "@/components/market/Carrito";
 import { admin } from "@/lib/admin/cliente";
 import { limpiarDatos } from "@/lib/market-pagos";
+
+export const metadata: Metadata = { robots: { index: false } };
 
 // Solo se lee si cada forma de pago esta activa; los datos bancarios no salen del servidor.
 async function opcionesPago(): Promise<OpcionesPago> {

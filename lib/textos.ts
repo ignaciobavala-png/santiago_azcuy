@@ -1,6 +1,7 @@
 import { cache } from "react";
 import { supabase } from "@/lib/supabase";
-import { t, type Diccionario, type Lang } from "@/lib/i18n";
+import { notFound } from "next/navigation";
+import { esIdioma, t, type Diccionario, type Lang } from "@/lib/i18n";
 
 /**
  * Capa editable sobre el diccionario de `lib/i18n.ts`.
@@ -51,6 +52,8 @@ function fijar(raiz: Record<string, unknown>, ruta: string, valor: string): void
  * consulta.
  */
 export const dic = cache(async (lang: Lang): Promise<Diccionario> => {
+  // Un archivo que no existe (/llms.txt) llega aca como si fuera un idioma.
+  if (!esIdioma(lang)) notFound();
   const { data, error } = await supabase
     .from("textos")
     .select("clave,contenido")
